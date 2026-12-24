@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>様式-Q023 改2 | Bảng Kết Quả Kiểm Tra Sản Phẩm (検査成績記録表)</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0f4c81;
+  --navy-d:#0b3a63;
+  --bg:#f1f5f9;
+  --card:#fff;
+  --bd:#cbd5e1;
+  --txt:#0f172a;
+  --muted:#475569;
+  --yel:#fef9c3;
+  --yel-bd:#eab308;
+  --blu:#dbeafe;
+  --blu-bd:#60a5fa;
+  --ok:#16a34a;
+  --ng:#dc2626;
+}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--txt);padding-bottom:60px}
+
+.topbar{position:sticky;top:0;z-index:100;background:var(--navy);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.topbar strong{font-size:15px;display:block}
+.topbar span{font-size:11.5px;opacity:.88;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:none;border-radius:7px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none;transition:opacity .15s}
+.btn:active{opacity:.85}
+.btn:disabled{background:#94a3b8!important;color:#e2e8f0!important;cursor:not-allowed;opacity:.75}
+.btn-home{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn-list{background:#0284c7;color:#fff}
+.btn-new{background:#0d9488;color:#fff}
+.btn-prev{background:#334155;color:#fff}
+.btn-pdf{background:#0f766e;color:#fff}
+.btn-prn{background:#475569;color:#fff}
+.btn-cfg{background:rgba(255,255,255,.18);color:#fff}
+.btn-draft{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}
+.btn-check{background:#2563eb;color:#fff}
+.btn-appr{background:#16a34a;color:#fff}
+.btn-warn{background:#dc2626;color:#fff}
+.btn-lock{background:#0f4c81;color:#fff}
+.btn-del-cur{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.lock-pill{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid transparent}
+.lk-on{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.lk-off{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.rtabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.rtab{height:38px;padding:0 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13px;font-weight:700;cursor:pointer}
+.rtab.act{background:#0f4c81;border-color:#0f4c81;color:#fff}
+.rtab.trash.act{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.bsm-rst{background:#dcfce7!important;color:#15803d!important;border-color:#86efac!important}
+.bsm-del{background:#fee2e2!important;color:#b91c1c!important;border-color:#fca5a5!important}
+
+
+.btn-lg{padding:11px 16px;font-size:14px;border-radius:8px;font-weight:700}
+.btn-sm{padding:6px 10px;font-size:12px;border-radius:6px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;font-weight:700;cursor:pointer}
+.btn-sm:hover{background:#bae6fd}
+
+.wrap{max-width:1360px;margin:12px auto;padding:0 12px;display:flex;flex-direction:column;gap:12px}
+
+.wf-bar{background:#fff;border:1.5px solid var(--bd);border-radius:11px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.wf-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.st-pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:12px}
+.st-draft{background:#e2e8f0;color:#334155}
+.st-checked{background:#dbeafe;color:#1d4ed8}
+.st-approved{background:#dcfce7;color:#15803d}
+.src-pill{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+.src-live{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.src-cache{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.src-off{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+
+.alert{border-radius:9px;padding:10px 14px;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.a-info{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1}
+.a-ok{background:#dcfce7;border-color:#86efac;color:#15803d}
+.a-wait{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+.a-err{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+
+.card{background:#fff;border:1px solid var(--bd);border-radius:11px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;margin-bottom:11px;border-bottom:2px solid #e8f1fa}
+.ct{font-size:15px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.bdg{background:var(--navy);color:#fff;padding:3px 9px;border-radius:6px;font-size:12px}
+
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.g4{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12px;font-weight:700;color:#334155;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.fld input,.fld select,.fld textarea{
+  height:38px;padding:0 9px;border:1.5px solid #cbd5e1;border-radius:7px;
+  font-size:13.5px;font-weight:600;width:100%;min-width:0;background:#fff;color:#0f172a;
+}
+.fld textarea{height:60px;padding:7px 9px;resize:vertical;font-family:inherit}
+.inp-y{background:var(--yel)!important;border-color:var(--yel-bd)!important}
+.inp-b{background:var(--blu)!important;border-color:var(--blu-bd)!important;color:#0f4c81!important}
+.inp-fix{background:#f8fafc!important;color:#334155!important}
+.miss{border:2.5px solid #dc2626!important;background:#fee2e2!important;box-shadow:0 0 0 3px rgba(220,38,38,.25)!important}
+.meas-tbl input.miss,.meas-tbl select.miss{border:2.5px solid #dc2626!important;background:#fee2e2!important;box-shadow:0 0 0 2px rgba(220,38,38,.3)!important}
+@keyframes missPulse{
+  0%{box-shadow:0 0 0 0 rgba(220,38,38,.65)}
+  50%{box-shadow:0 0 0 7px rgba(220,38,38,.12)}
+  100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}
+}
+.miss-pulse{animation:missPulse .75s ease-out 3}
+.btn-gate{background:#ea580c;color:#fff;width:100%;justify-content:center;box-shadow:0 2px 6px rgba(234,88,12,.28)}
+.btn-gate:hover{background:#c2410c}
+.btn-gate-ok{background:#16a34a;color:#fff;width:100%;justify-content:center;box-shadow:0 2px 6px rgba(22,163,74,.25)}
+.gate-box{display:flex;flex-direction:column;gap:5px;padding:9px;border-radius:9px;background:#fff7ed;border:1.5px solid #fdba74}
+.gate-box.ok{background:#f0fdf4;border-color:#86efac}
+.gate-box.err{background:#fef2f2;border-color:#fca5a5}
+.gate-msg{font-size:11.5px;font-weight:700;line-height:1.35;color:#9a3412;text-align:center}
+.gate-box.ok .gate-msg{color:#15803d}
+.gate-box.err .gate-msg{color:#b91c1c}
+.sign-fields-wrap{display:flex;flex-direction:column;gap:9px;transition:opacity .15s}
+.sign-fields-wrap.locked-pre{opacity:.58}
+.fld small{font-size:11px;color:#64748b}
+
+/* Spec summary table */
+.spec-wrap{overflow-x:auto;margin-top:4px}
+.spec-tbl{width:100%;border-collapse:collapse;font-size:12px;text-align:center}
+.spec-tbl th,.spec-tbl td{border:1px solid #cbd5e1;padding:5px 6px}
+.spec-tbl th{background:#eff6ff;color:var(--navy);font-weight:700}
+.spec-tbl td.val{font-weight:700;color:#0f4c81;background:#f8fafc}
+
+/* Quick bar & measurement table */
+.qtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:8px}
+.qtools-left{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qstats{font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stat-ok{color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px}
+.stat-ng{color:#b91c1c;background:#fee2e2;padding:3px 9px;border-radius:99px}
+
+.tbl-scroll{overflow-x:auto;border:1.5px solid #94a3b8;border-radius:8px}
+.meas-tbl{width:100%;min-width:1180px;border-collapse:collapse;font-size:12px}
+.meas-tbl th,.meas-tbl td{border:1px solid #cbd5e1;padding:3px;text-align:center;vertical-align:middle}
+.meas-tbl thead th{background:#e2e8f0;color:#0f172a;font-weight:700;font-size:11.5px;line-height:1.25;position:sticky;top:0;z-index:2}
+.meas-tbl thead tr.sub th{background:#f1f5f9;font-size:10.5px;color:#0369a1;font-weight:600}
+.meas-tbl thead tr.std th{background:#dbeafe;font-size:10.5px;color:#1e3a8a;font-weight:700}
+.meas-tbl td.c-ser{background:#eff6ff;font-size:11px;font-weight:700;color:#0f4c81;white-space:nowrap;padding:3px 5px}
+.meas-tbl td.c-br{background:#dbeafe;font-size:11.5px;font-weight:800;color:#0f4c81}
+.meas-tbl input,.meas-tbl select{
+  width:100%;height:32px;border:1px solid #eab308;background:#fef9c3;
+  border-radius:4px;text-align:center;font-size:12px;font-weight:700;padding:0 2px;color:#0f172a;
+}
+.meas-tbl input.par-auto{background:#f1f5f9;border-color:#94a3b8;color:#0f4c81}
+.meas-tbl input.inp-note{text-align:left;padding:0 5px}
+.meas-tbl input.ng-val,.meas-tbl select.ng-val{background:#fee2e2!important;border-color:#dc2626!important;color:#b91c1c!important;font-weight:800}
+.meas-tbl input:focus,.meas-tbl select:focus{outline:none;box-shadow:0 0 0 2px rgba(37,99,235,.28)}
+.meas-tbl tr:nth-child(even) td.c-ser{background:#e0f2fe}
+.meas-tbl td.cell-skip{background:#e2e8f0!important;color:#64748b;font-weight:800;font-size:13px;user-select:none;cursor:not-allowed}
+.meas-tbl thead th.th-skip{background:#cbd5e1!important;color:#475569!important}
+.meas-tbl thead tr.std th.th-skip{background:#cbd5e1!important;color:#475569!important}
+.skip-bar{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;padding:7px 11px;background:#f1f5f9;border:1px solid #94a3b8;border-radius:8px;font-size:12px;color:#334155}
+.skip-bar.active{display:flex}
+.skip-bar.ovr{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+.chk-ovr{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;white-space:nowrap;user-select:none;background:#fff;border:1px solid #94a3b8;padding:4px 9px;border-radius:6px;color:#0f172a}
+.chk-ovr input{width:auto;height:auto;margin:0}
+
+/* Verdict & Notes row */
+.verdict-row{display:grid;grid-template-columns:250px 1fr;gap:14px;margin-bottom:14px;align-items:start}
+@media(max-width:720px){.verdict-row{grid-template-columns:1fr}}
+.verdict-btns{display:flex;gap:8px;margin-top:4px}
+.vbtn{flex:1;height:44px;border-radius:8px;border:2px solid #cbd5e1;background:#fff;font-size:15px;font-weight:800;cursor:pointer;color:#475569}
+.vbtn.ok-act{background:#16a34a;border-color:#15803d;color:#fff}
+.vbtn.ng-act{background:#dc2626;border-color:#b91c1c;color:#fff}
+
+/* 3-Column Bottom Sign & Shipping Panel (Kiểm tra | Vàng: Ngày xuất & INVOICE | Xác nhận) */
+.sign-panel-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:stretch}
+@media(max-width:960px){.sign-panel-3{grid-template-columns:1fr}}
+.sbox-card{border:1.5px solid #cbd5e1;border-radius:11px;padding:13px;background:#f8fafc;display:flex;flex-direction:column;gap:9px}
+.sbox-card.sc-check{border-top:5px solid #2563eb;background:#f8fbff}
+.sbox-card.sc-ship{border:2px solid #eab308;background:#fefce8}
+.sbox-card.sc-appr{border-top:5px solid #16a34a;background:#f0fdf4}
+.sbox-head{font-size:14px;font-weight:800;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:1px dashed #cbd5e1}
+.sc-check .sbox-head{color:#1d4ed8}
+.sc-ship .sbox-head{color:#854d0e;border-bottom-color:#eab308}
+.sc-appr .sbox-head{color:#15803d}
+.strow{display:flex;gap:6px;align-items:center}
+.strow input{flex:1;min-width:0}
+.bmini{height:38px;padding:0 10px;border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cir-preview-wrap{display:flex;justify-content:center;align-items:center;min-height:66px;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:6px;gap:10px}
+.cir-seal{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border:2px solid #dc2626;border-radius:50%;color:#dc2626;font-weight:800;font-size:11px;line-height:1.05;text-align:center;word-break:break-word;padding:2px}
+.cir-time{font-size:11.5px;color:#0f172a;font-weight:700}
+.sbox-actions{margin-top:auto;display:flex;flex-direction:column;gap:7px;padding-top:4px}
+
+/* Modals */
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:999;overflow:auto;padding:14px}
+.modal.open{display:block}
+.mbar{max-width:1200px;margin:0 auto 10px;background:#1e293b;color:#fff;padding:10px 14px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.pwrap{max-width:1200px;margin:0 auto;background:#fff;padding:14px;border-radius:8px;overflow-x:auto}
+.cfg-box{max-width:640px;margin:34px auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.rec-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.rec-tools input,.rec-tools select{height:38px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:7px;font-size:13.5px}
+.rec-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.rec-table th,.rec-table td{border:1px solid #e2e8f0;padding:7px 9px;text-align:left}
+.rec-table th{background:#f1f5f9;color:var(--navy);font-weight:700}
+.rec-table tr:hover{background:#f8fafc}
+.rec-table tr.cur-row{background:#eff6ff}
+.test-msg{font-size:12.5px;padding:8px 11px;border-radius:7px;margin-top:8px;display:none}
+.test-msg.ok{display:block;background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.test-msg.err{display:block;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.test-msg.wait{display:block;background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+
+.loader{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:2000;align-items:center;justify-content:center}
+.loader.open{display:flex}
+.loader-card{background:#fff;padding:20px 26px;border-radius:12px;text-align:center;font-weight:700;color:var(--navy);box-shadow:0 10px 25px rgba(0,0,0,.25)}
+
+/* ================= A4 LANDSCAPE PRINT / PDF SHEET (様式-Q023 改2 — CỠ CHỮ LỚN TOÀN BẢNG, RÕ NÉT, KHÔNG TÔ MÀU NỀN) ================= */
+#print-area{display:none}
+#pdf-stage{position:fixed;left:-99999px;top:0;width:285mm;background:#fff}
+
+.q023-page{
+  width:285mm;
+  min-height:192mm;
+  background:#fff;
+  color:#000;
+  font-family:"MS PGothic","Noto Sans JP","DejaVu Sans","Liberation Sans",Arial,sans-serif;
+  padding:1.2mm 1.8mm 0.8mm 1.8mm;
+  margin:0 auto 12px auto;
+  display:block;
+  page-break-after:always;
+  break-after:page;
+  box-sizing:border-box;
+}
+.q023-page:last-child{page-break-after:auto;break-after:auto;margin-bottom:0}
+.q023-formcode{text-align:right;font-size:9.5pt;font-weight:800;line-height:1.05;margin-bottom:0.5mm;padding-right:0.5mm}
+.q023-tbl{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
+.q023-tbl td,.q023-tbl th{
+  border:0.9px solid #000;
+  background:#fff!important;
+  color:#000;
+  padding:0.08mm 0.45mm;
+  vertical-align:middle;
+  text-align:center;
+  font-size:9pt;
+  line-height:1.03;
+  word-break:break-word;
+  overflow-wrap:break-word;
+}
+.q023-tbl td.q023-title{padding:0.25mm 1mm;line-height:1.04}
+.q023-title-jp{font-size:19pt;font-weight:900;letter-spacing:1px;line-height:1.05;display:block}
+.q023-title-vn{font-size:10.6pt;font-weight:800;letter-spacing:.3px;line-height:1.08;display:block;margin-top:0.2mm}
+.q023-tbl td.q023-lbl-l{text-align:left;padding-left:1.6mm;font-weight:800;font-size:9.2pt;white-space:nowrap}
+.q023-tbl td.q023-lbl-l-sm{text-align:left;padding-left:1.4mm;font-weight:800;font-size:8.9pt;white-space:nowrap}
+.q023-tbl td.q023-lbl-c{font-weight:800;font-size:9.2pt;white-space:nowrap}
+.q023-tbl td.q023-lbl-model{font-weight:800;font-size:9.8pt;white-space:nowrap}
+.q023-tbl td.q023-val-l{text-align:left;padding-left:1.8mm;font-weight:800;font-size:10.8pt;white-space:nowrap}
+.q023-tbl td.q023-val-c{font-weight:800;font-size:10.8pt;white-space:nowrap}
+.q023-tbl td.q023-val-prod{text-align:left;padding-left:2mm;font-weight:900;font-size:13pt;letter-spacing:.2px;white-space:nowrap}
+.q023-tbl td.q023-val-model{font-weight:900;font-size:14.5pt;letter-spacing:.3px;white-space:nowrap}
+.q023-tbl tr.q023-meta-top td{height:6.2mm}
+.q023-tbl tr.q023-meta-main td{height:7.2mm}
+.q023-tbl tr.q023-meta-row td{height:5.55mm}
+.q023-tbl td.q023-cond-cell{font-size:8.9pt;font-weight:700;white-space:nowrap;padding:0.08mm 0.35mm}
+.q023-cond-cell b{font-size:9.8pt;font-weight:900}
+.q023-tbl tr.q023-hdr-r1 th{height:5.25mm;font-size:8.3pt;font-weight:800;padding:0.06mm 0.2mm}
+.q023-tbl tr.q023-hdr-r2 th{height:6.8mm;font-size:6.8pt;font-weight:700;line-height:1.03;padding:0.06mm 0.15mm}
+.q023-tbl tr.q023-spec-row td{height:4.5mm;font-size:8.8pt;font-weight:800;padding:0.04mm 0.2mm}
+.q023-tbl tr.q023-data-row td{height:5.05mm;font-size:9.4pt;font-weight:700;padding:0.04mm 0.2mm}
+.q023-tbl tr.q023-data-row td.ser-hd{font-size:9.0pt;font-weight:800;white-space:pre;overflow:hidden;letter-spacing:-0.25px;padding:0.04mm 0.35mm}
+.q023-tbl tr.q023-data-row td.br-no{font-size:9.3pt;font-weight:800}
+.q023-tbl tr.q023-data-row td.mark-cell{font-size:9.8pt;font-weight:800}
+.q023-tbl tr.q023-data-row td.ng-prt{color:#b91c1c!important;font-weight:900!important}
+.q023-tbl tr.q023-data-row td.note-cell{text-align:left;font-size:8.9pt;font-weight:700;padding-left:1mm}
+.q023-foot-tbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:0;background:#fff}
+.q023-foot-tbl td{border:0.9px solid #000;background:#fff!important;color:#000;vertical-align:middle;text-align:center;font-size:9pt;padding:0.2mm 1mm}
+.q023-foot-tbl tr.q023-verdict-row td{height:6.1mm;font-weight:800;font-size:9.8pt}
+.q023-vmark{display:inline-block;padding:0.08mm 2.4mm;border-radius:99px}
+.q023-vmark.sel{border:1.6px solid #000;font-weight:900}
+.q023-foot-tbl tr.q023-sign-hdr td{height:5.2mm;font-weight:800;font-size:9.4pt}
+.q023-foot-tbl td.q023-sign-box{height:13.4mm;vertical-align:middle;text-align:center}
+.q023-stamp{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:11.8mm;height:11.8mm;border:1.6px solid #dc2626;border-radius:50%;
+  color:#dc2626;font-weight:800;font-size:8.2pt;line-height:1.04;overflow:hidden;margin:0 auto;padding:0.3mm;
+}
+.q023-foot-tbl tr.q023-sign-date td{height:5.0mm;font-size:8.8pt;font-weight:800}
+.q023-foot-tbl td.q023-notes-cell{text-align:left;vertical-align:top;padding:0.9mm 2mm;font-size:9.2pt;font-weight:700;line-height:1.25}
+.q023-company{font-size:10.2pt;font-weight:900;text-align:left;padding-top:0.9mm;line-height:1.1}
+.q023-tbl tr.q023-divider td{height:1.0mm;border:none!important;background:#fff!important;padding:0!important}
+
+/* Preview modal displays crisp bordered page cards */
+#pMount .q023-page{box-shadow:0 4px 16px rgba(0,0,0,.18);border:1px solid #cbd5e1}
+
+@media print{
+  @page{size:A4 landscape;margin:5mm}
+  html,body{width:100%;height:auto!important;background:#fff!important;padding:0!important;margin:0!important}
+  .topbar,.wrap,.modal,.loader,#pdf-stage{display:none!important}
+  #print-area{display:block!important;width:100%}
+  .q023-page{
+    width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    border:none!important;
+    box-shadow:none!important;
+  }
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <strong>様式-Q023 改2 | Bảng Kết Quả Kiểm Tra Sản Phẩm (検査成績記録表)</strong>
+    <span>Tự lấy tiêu chuẩn từ 検査基準 → Đổ dữ liệu vào 入力データ → Xác nhận xuất hàng &amp; Gửi PDF</span>
+  </div>
+  <div class="actions">
+    <a href="index.html" class="btn btn-home">🏠 Trang chủ</a>
+    <button type="button" class="btn btn-list" onclick="openRecords()">📂 Kho phiếu (<span id="recCnt">0</span>)</button>
+    <button type="button" class="btn btn-new" onclick="createNewRecord()">➕ Tạo phiếu mới</button>
+    <button type="button" class="btn btn-prev" onclick="openPreview()">👁 Xem trước A4</button>
+    <button type="button" id="btnTopPrn" class="btn btn-prn" disabled onclick="doPrint()">🖨 In A4</button>
+    <button type="button" id="btnTopPdf" class="btn btn-pdf" disabled onclick="exportAndEmailPdf(false)">📄 Xuất PDF</button>
+    <button type="button" class="btn btn-cfg" onclick="openCfg()">⚙️ Cài đặt Cloud</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- STATUS BAR -->
+  <div class="wf-bar">
+    <div class="wf-info">
+      <strong id="curIdLabel" style="color:#0f4c81">Phiếu: Mới</strong>
+      <span id="curStatusPill" class="st-pill st-draft">Bản nháp</span>
+      <span id="lockStatusPill" class="lock-pill lk-off">🔓 Đang mở</span>
+      <span id="stdSourcePill" class="src-pill src-off">Tiêu chuẩn: Mẫu offline</span>
+      <span id="cloudBadge" style="font-size:12px;color:#64748b"></span>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-sm" onclick="reloadStandardsOnly()">↻ Tải lại 検査基準</button>
+      <button type="button" id="btnDelDraft" class="btn btn-del-cur" style="display:none;padding:6px 11px;font-size:12px" onclick="deleteDraftRec(S.id)">🗑 Xóa nháp</button>
+      <button type="button" id="btnToggleLock" class="btn btn-lock" style="padding:6px 11px;font-size:12px" onclick="toggleLockForm()">🔒 Khóa phiếu</button>
+    </div>
+  </div>
+
+  <div id="stBox" class="alert a-info">
+    <strong>Quy trình 2 bước:</strong> (1) Chọn <b>型式 Loại hình</b> (tự động kéo <b>品名</b>, <b>図面番号</b> và tiêu chuẩn hàng 12–15 từ <code>検査基準</code>), nhập <b>LOT NO</b>, <b>Số lô</b>, thông tin kiểm tra (gồm <b>Nhiệt độ</b>, <b>Thời tiết</b>) &amp; <b>đủ các chỉ tiêu cần đo + 備考</b> (chỉ tiêu không đo theo cấu hình <code>検査基準!AA</code> tự khóa <code>—</code> &amp; tự điền <code>-</code>) → bấm <b>HOÀN THÀNH KIỂM TRA（検査完了）</b> để kiểm tra đủ ô → ký <b>確認 Kiểm tra</b> → bấm <b>1. Xác nhận ký &amp; Đổ vào 入力データ</b> (hệ thống <b>tự động khóa phiếu</b> ngay sau khi ký xong). (2) Người xác nhận mở lại phiếu → bấm <b>🔓 Mở khóa sửa</b>, điền 2 ô vàng <b>Ngày xuất hàng</b> &amp; <b>INVOICE NO</b> ở giữa 2 ô chữ ký → ký <b>承認 Xác nhận</b> → bấm <b>2. Xác nhận, Cập nhật &amp; Gửi PDF</b>.
+  </div>
+
+  <!-- PHẦN 1: THÔNG TIN CHUNG -->
+  <section class="card">
+    <div class="ch">
+      <div class="ct"><span class="bdg">Phần 1</span> Thông tin chung lô hàng (Ô vàng = nhập tay · Ô xanh = tự động lấy)</div>
+      <span style="font-size:12px;color:#64748b;font-weight:600">Bản in / PDF sẽ để nền trắng đen chuẩn 様式-Q023 改2</span>
+    </div>
+    <div class="g4">
+      <div class="fld">
+        <label>型式 Loại hình (O4) * <span style="color:#0369a1;font-size:11px" id="modelCntLbl"></span></label>
+        <input id="modelInp" class="inp-y" list="modelList" placeholder="Chọn hoặc gõ 型式..." autocomplete="off" oninput="onModelInput()" onchange="onModelInput()">
+        <datalist id="modelList"></datalist>
+      </div>
+      <div class="fld">
+        <label>品名 TÊN SẢN PHẨM (F4)</label>
+        <input id="prodNameInp" class="inp-b" readonly placeholder="Tự động từ 検査基準">
+      </div>
+      <div class="fld">
+        <label>仕様書（図面番号） Số hiệu bản vẽ (F6)</label>
+        <input id="dwgInp" class="inp-b" readonly placeholder="Tự động từ 検査基準 (trống nếu chưa có)">
+      </div>
+      <div class="fld">
+        <label>検査規格 Quy cách kiểm tra (F7)</label>
+        <input id="specStdInp" class="inp-fix" value="SIR-3070" oninput="onMetaChange()">
+      </div>
+
+      <div class="fld">
+        <label>LOT NO : (F5) *</label>
+        <input id="lotNoInp" class="inp-y" style="text-transform:uppercase" placeholder="VD: V26812" oninput="onLotOrSizeChange()">
+      </div>
+      <div class="fld">
+        <label>
+          <span>ｼﾘｱﾙ頭番号 (Cột A 入力データ)</span>
+          <label style="font-weight:600;color:#475569;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:3px">
+            <input type="checkbox" id="chkManualHead" style="width:auto;height:auto" onchange="toggleManualHead()"> Tự sửa
+          </label>
+        </label>
+        <input id="serHeadInp" class="inp-b" readonly placeholder="VD: PEF-L25A   V26812" oninput="onMetaChange();refreshSerialCells()">
+        <small>Mặc định: <code>&lt;Mã máy&gt;   &lt;LOT NO&gt;</code> (3 dấu cách; tự bỏ hậu tố YJM/YAJIMA).</small>
+      </div>
+      <div class="fld">
+        <label>ロットの大きさ Số lô (F8) *</label>
+        <input id="lotSizeInp" class="inp-y" type="number" min="1" max="50" step="1" value="5" oninput="onLotOrSizeChange()">
+      </div>
+      <div class="fld">
+        <label>サンプルの大きさ Số lượng mẫu (F9)</label>
+        <input id="sampleSizeInp" class="inp-b" readonly value="5">
+      </div>
+
+      <div class="fld">
+        <label>組立者 Người lắp ráp (Q5) *</label>
+        <input id="assemblerInp" class="inp-y" placeholder="VD: VŨ" oninput="onMetaChange()">
+      </div>
+      <div class="fld">
+        <label>検査場所 Địa điểm kiểm tra (Q6)</label>
+        <input id="placeInp" class="inp-fix" value="SANKI VIET NAM" oninput="onMetaChange()">
+      </div>
+      <div class="fld">
+        <label>検査者名 Người kiểm (Q7) *</label>
+        <input id="inspectorInp" class="inp-y" placeholder="VD: VÂN" oninput="onInspectorChange()">
+      </div>
+      <div class="fld">
+        <label>検査日 Ngày kiểm tra (Q8) *</label>
+        <input id="inspectDateInp" class="inp-y" type="date" oninput="onMetaChange()">
+      </div>
+
+      <div class="fld">
+        <label>温度 Nhiệt độ ℃ (S9) *</label>
+        <input id="tempInp" class="inp-y" type="number" step="0.1" placeholder="VD: 30" oninput="onMetaChange()">
+      </div>
+      <div class="fld">
+        <label>天気 Thời tiết (V9) *</label>
+        <input id="weatherInp" class="inp-y" list="weatherList" placeholder="VD: 晴れ Nắng" oninput="onMetaChange()">
+        <datalist id="weatherList">
+          <option value="晴れ Nắng"></option>
+          <option value="雨 Mưa"></option>
+          <option value="曇り Âm u"></option>
+          <option value="涼 Mát"></option>
+        </datalist>
+      </div>
+      <div class="fld">
+        <label>版数 Phiên bản (R3)</label>
+        <input id="revInp" class="inp-fix" placeholder="Tùy chọn" oninput="onMetaChange()">
+      </div>
+      <div class="fld">
+        <label>Ghi chú phân trang A4</label>
+        <input id="pageHintInp" class="inp-fix" readonly value="1 trang (P1/1)">
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 2: TIÊU CHUẨN TỰ ĐỘNG (HÀNG 12-15 TỪ 検査基準) -->
+  <section class="card" style="border-top:4px solid #0284c7">
+    <div class="ch">
+      <div class="ct"><span class="bdg" style="background:#0284c7">Tiêu chuẩn</span> Tự động lấy từ sheet 検査基準 (Hàng 12–15)</div>
+      <span id="stdSummaryTxt" style="font-size:12px;color:#0369a1;font-weight:700">Chưa chọn 型式</span>
+    </div>
+    <div class="spec-wrap">
+      <table class="spec-tbl">
+        <thead>
+          <tr>
+            <th>高さ①〜④<br>Chiều cao</th>
+            <th>平行度<br>Độ chênh lệch</th>
+            <th>入力電圧<br>Điện áp vào</th>
+            <th>搬送時間 (Sec)<br>max(cột S, T)</th>
+            <th>周波数 (Hz)<br>min(M,N) 〜 max(M,N)</th>
+            <th>電流値 (mA) / 加速度電圧 (mV)</th>
+          </tr>
+        </thead>
+        <tbody id="specBannerBody">
+          <tr><td colspan="6" style="color:#64748b;padding:8px">Hãy chọn <b>型式 Loại hình</b> ở Phần 1 để tự động hiển thị tiêu chuẩn kiểm tra.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PHẦN 3: NHẬP SỐ ĐO (TỰ SINH ĐỦ SỐ LÔ DÒNG) -->
+  <section class="card" style="border-top:4px solid #d97706">
+    <div class="ch">
+      <div class="ct"><span class="bdg" style="background:#d97706">Phần 2</span> Bảng nhập kết quả đo (Tự sinh theo LOT NO &amp; Số lô)</div>
+      <span style="font-size:12px;color:#b91c1c;font-weight:700">Bắt buộc đủ các ô màu vàng + 備考 (ô xám <code>—</code> tự điền <code>-</code>) · <span style="color:#475569;font-weight:600">平行度 tự tính <code>max − min</code></span></span>
+    </div>
+
+    <div class="qtools">
+      <div class="qtools-left">
+        <button type="button" id="btnFillVolt" class="btn-sm" onclick="fillVoltStd()">⚡ Điền 入力電圧 chuẩn</button>
+        <button type="button" id="btnFillOk" class="btn-sm" onclick="fillMarksOk()">⭕ Điền 〇 (Hoạt động / Âm thanh / Ngoại quan / Ghi chú)</button>
+        <button type="button" id="btnFillDash" class="btn-sm" onclick="fillEmptyDash()">— Điền '-' cho ô đang trống</button>
+        <button type="button" id="btnRecalcPar" class="btn-sm" onclick="recalcAllPar()">↻ Tính lại 平行度</button>
+      </div>
+      <div class="qstats">
+        <span id="statDone" style="color:#334155">Đã nhập: 0/0 dòng</span>
+        <span id="statNg" class="stat-ok">NG: 0</span>
+      </div>
+    </div>
+
+    <div id="skipBar" class="skip-bar">
+      <div id="skipBarText"></div>
+      <label class="chk-ovr"><input type="checkbox" id="chkOverrideSkip" onchange="toggleOverrideSkip()"> Mở ô khóa tạm (ngoại lệ)</label>
+    </div>
+
+    <div class="tbl-scroll">
+      <table class="meas-tbl">
+        <thead>
+          <tr>
+            <th style="width:130px">ｼﾘｱﾙ頭番号<br>(A)</th>
+            <th style="width:42px">STT<br>(C)</th>
+            <th id="hdr_h1" style="width:68px">高さ① <span style="color:#dc2626">*</span></th>
+            <th id="hdr_h2" style="width:68px">高さ② <span style="color:#dc2626">*</span></th>
+            <th id="hdr_h3" style="width:68px">高さ③ <span style="color:#dc2626">*</span></th>
+            <th id="hdr_h4" style="width:68px">高さ④ <span style="color:#dc2626">*</span></th>
+            <th id="hdr_par" style="width:64px">平行度<br>(auto)</th>
+            <th id="hdr_volt" style="width:64px">入力電圧 <span style="color:#dc2626">*</span></th>
+            <th id="hdr_sec" style="width:68px">搬送時間 <span style="color:#dc2626">*</span><br>(Sec)</th>
+            <th id="hdr_freq" style="width:68px">周波数 <span style="color:#dc2626">*</span><br>(Hz)</th>
+            <th id="hdr_curr" style="width:64px">電流値 <span style="color:#dc2626">*</span><br>(mA)</th>
+            <th id="hdr_accel" style="width:72px">加速度電圧 <span style="color:#dc2626">*</span><br>(mV)</th>
+            <th id="hdr_op" style="width:60px">動作確認 <span style="color:#dc2626">*</span></th>
+            <th id="hdr_noise" style="width:56px">異音 <span style="color:#dc2626">*</span></th>
+            <th id="hdr_appear" style="width:56px">外観 <span style="color:#dc2626">*</span></th>
+            <th id="hdr_note" style="width:110px">備考 <span style="color:#dc2626">*</span><br>Ghi chú</th>
+          </tr>
+          <tr class="sub">
+            <th colspan="2">Chỉ tiêu</th>
+            <th colspan="4">Chiều cao</th>
+            <th>Chênh lệch</th>
+            <th>Điện áp</th>
+            <th>Tốc độ chạy</th>
+            <th>Tần số</th>
+            <th>Dòng điện</th>
+            <th>Gia tốc</th>
+            <th>Hoạt động</th>
+            <th>Âm lạ</th>
+            <th>Ngoại quan</th>
+            <th>Ghi chú</th>
+          </tr>
+          <tr class="std" id="measStdRow">
+            <th colspan="2">規格値</th>
+            <th id="th_h1">-</th><th id="th_h2">-</th><th id="th_h3">-</th><th id="th_h4">-</th>
+            <th id="th_par">-</th><th id="th_volt">-</th><th id="th_sec">-</th><th id="th_freq">-</th>
+            <th id="th_curr">-</th><th id="th_accel">-</th><th id="th_op">〇/-</th><th id="th_noise">〇/-</th><th id="th_appear">〇/-</th><th id="th_note">-</th>
+          </tr>
+        </thead>
+        <tbody id="measBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PHẦN 4: KẾT LUẬN LÔ + GHI CHÚ + 3 Ô CUỐI TRANG (確認 | NGÀY XUẤT & INVOICE | 承認) -->
+  <section class="card" style="border-top:4px solid #16a34a">
+    <div class="ch">
+      <div class="ct"><span class="bdg" style="background:#16a34a">Phần 3</span> Kết luận lô hàng, Thông tin xuất hàng &amp; Chữ ký</div>
+    </div>
+
+    <div class="verdict-row">
+      <div class="fld">
+        <label>ロットの合否 Kết luận lô *</label>
+        <div class="verdict-btns">
+          <button type="button" id="btnVerdictOk" class="vbtn ok-act" onclick="setVerdict('OK')">OK</button>
+          <button type="button" id="btnVerdictNg" class="vbtn" onclick="setVerdict('NG')">NG</button>
+        </div>
+        <small>Tự gợi ý theo số lượng ô NG (vẫn chọn tay được).</small>
+      </div>
+      <div class="fld">
+        <label>記 事 Ghi chú cuối phiếu (H33:V39)</label>
+        <textarea id="lotNotesInp" placeholder="Nhập ghi chú nếu có..." oninput="onMetaChange()"></textarea>
+      </div>
+    </div>
+
+    <!-- Đúng bố cục yêu cầu: 確認 (trái) | Ô màu vàng Ngày xuất & INVOICE (giữa) | 承認 (phải) -->
+    <div class="sign-panel-3">
+      <!-- TRÁI: KIỂM TRA -->
+      <div class="sbox-card sc-check">
+        <div class="sbox-head">
+          <span>1. 確認 Kiểm tra</span>
+          <span style="font-size:11px;font-weight:700">Đổ ngay vào 入力データ</span>
+        </div>
+        <div id="checkGateBox" class="gate-box">
+          <button type="button" id="btnCompleteInspect" class="btn btn-gate btn-lg" onclick="completeInspectionGate()">✔ HOÀN THÀNH KIỂM TRA（検査完了）</button>
+          <div id="checkGateMsg" class="gate-msg">Bấm nút trên để rà soát đủ thông tin trước khi ký tên 確認.</div>
+        </div>
+        <div id="signCheckFields" class="sign-fields-wrap locked-pre">
+          <div class="fld">
+            <label>Tên người kiểm tra (確認) *</label>
+            <input id="sgCheck" style="text-transform:uppercase" placeholder="Bấm 検査完了 ở trên để mở khóa..." disabled oninput="onSign('Check')">
+          </div>
+          <div class="fld">
+            <label>Ngày / giờ ký *</label>
+            <div class="strow">
+              <input id="sgtCheck" placeholder="YY/MM/DD HH:mm" disabled oninput="onSignTime('Check')">
+              <button type="button" id="btnNowCheck" class="bmini" disabled onclick="nowSign('Check')">⏱ Hiện tại</button>
+            </div>
+          </div>
+          <div class="cir-preview-wrap" id="prevCheck"></div>
+        </div>
+        <div class="sbox-actions">
+          <button type="button" id="btnSaveDraft" class="btn btn-draft" onclick="submitDraft()">💾 Lưu nháp (chưa đổ vào 入力データ)</button>
+          <button type="button" id="btnSubmitCheck" class="btn btn-check btn-lg" onclick="submitChecked()">📤 1. Xác nhận ký &amp; Đổ vào 入力データ</button>
+        </div>
+      </div>
+
+      <!-- GIỮA: Ô MÀU VÀNG — NGÀY XUẤT HÀNG & INVOICE NO -->
+      <div class="sbox-card sc-ship">
+        <div class="sbox-head">
+          <span>📦 Thông tin xuất hàng (Người xác nhận điền)</span>
+        </div>
+        <div class="fld">
+          <label>Ngày xuất hàng (O2 trên bản A4) *</label>
+          <input id="shipDateInp" class="inp-y" type="date" oninput="onMetaChange()">
+        </div>
+        <div class="fld">
+          <label>INVOICE NO (O3 trên bản A4) *</label>
+          <input id="invoiceNoInp" class="inp-y" style="text-transform:uppercase" placeholder="VD: SVN260063" oninput="onMetaChange()">
+        </div>
+        <div style="font-size:12px;color:#713f12;line-height:1.45;background:rgba(255,255,255,.65);padding:9px 10px;border-radius:7px;border:1px dashed #eab308;margin-top:auto">
+          Sau khi hoàn thành kiểm tra, người xác nhận chỉ định <b>Ngày xuất hàng</b> và <b>INVOICE NO</b> tại đây rồi ký <b>承認</b> bên phải.<br>
+          Khi in/xuất PDF, 2 ô này tự đưa về vị trí <b>O2 / O3</b> đúng mẫu <b>様式-Q023 改2</b>.
+        </div>
+      </div>
+
+      <!-- PHẢI: XÁC NHẬN -->
+      <div class="sbox-card sc-appr">
+        <div class="sbox-head">
+          <span>2. 承認 Xác nhận</span>
+          <span style="font-size:11px;font-weight:700">Cập nhật &amp; Gửi PDF</span>
+        </div>
+        <div class="fld">
+          <label>Tên người xác nhận (承認) *</label>
+          <input id="sgAppr" style="text-transform:uppercase" placeholder="VD: ANH" oninput="onSign('Appr')">
+        </div>
+        <div class="fld">
+          <label>Ngày / giờ ký *</label>
+          <div class="strow">
+            <input id="sgtAppr" placeholder="YY/MM/DD HH:mm" oninput="onSignTime('Appr')">
+            <button type="button" class="bmini" onclick="nowSign('Appr')">⏱ Hiện tại</button>
+          </div>
+        </div>
+        <div class="cir-preview-wrap" id="prevAppr"></div>
+        <div class="sbox-actions">
+          <button type="button" id="btnSubmitAppr" class="btn btn-appr btn-lg" onclick="submitApprove()">✅ 2. Xác nhận, Cập nhật &amp; Gửi PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: XEM TRƯỚC A4 -->
+<div id="pModal" class="modal">
+  <div class="mbar">
+    <strong>Xem trước bản in / PDF A4 ngang — 様式-Q023 改2 (nền trắng đen chuẩn)</strong>
+    <div class="actions">
+      <button type="button" id="mPrn" class="btn btn-prn" disabled onclick="doPrint()">🖨 In A4 ngang</button>
+      <button type="button" id="mPdf" class="btn btn-pdf" disabled onclick="exportAndEmailPdf(false)">📄 Tải PDF</button>
+      <button type="button" class="btn btn-home" onclick="closeModal('pModal')">✕ Đóng</button>
+    </div>
+  </div>
+  <div id="pModalWarn" style="display:none;max-width:1200px;margin:0 auto 10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:600">⚠️ Phiếu đang ở trạng thái <b>Bản nháp</b> — chỉ xem trước. Hãy nhập đủ thông tin (gồm Nhiệt độ, Thời tiết), toàn bộ ô cần đo + 備考 (ô không đo của model tự điền <code>-</code>) và bấm <b>HOÀN THÀNH KIỂM TRA（検査完了）</b> → ký <b>確認</b> → bấm <b>1. Xác nhận ký &amp; Đổ vào 入力データ</b> để mở khóa <b>In A4</b> và <b>Tải PDF</b>.</div>
+  <div class="pwrap" id="pMount"></div>
+</div>
+
+<!-- MODAL: KHO PHIẾU -->
+<div id="recModal" class="modal">
+  <div class="mbar">
+    <strong>📂 Kho phiếu 様式-Q023 (Tab Phieu_Q023_ChoDuyet)</strong>
+    <div class="actions">
+      <button type="button" class="btn btn-list" onclick="syncFromCloud(true)">🔄 Tải mới từ Google Sheets</button>
+      <button type="button" class="btn btn-home" onclick="closeModal('recModal')">✕ Đóng</button>
+    </div>
+  </div>
+  <div class="pwrap">
+    <div class="rtabs">
+      <button type="button" id="tabRecActive" class="rtab act" onclick="switchRecTab('active')">📋 Danh sách phiếu (<span id="recActiveCnt">0</span>)</button>
+      <button type="button" id="tabRecTrash" class="rtab trash" onclick="switchRecTab('trash')">🗑 Thùng rác (<span id="recTrashCnt">0</span>)</button>
+    </div>
+    <div id="trashNoteQ023" style="display:none;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:7px 11px;border-radius:7px;font-size:12px;margin-bottom:10px">Lưu ý: Xóa phiếu trong Kho phiếu chỉ chuyển vào <b>Thùng rác</b> (<code>Phieu_Q023_ThungRac</code>) và <b>không xóa dữ liệu lịch sử đã ghi trong 入力データ</b>.</div>
+    <div class="rec-tools">
+      <input id="recSearch" placeholder="🔍 Tìm theo 型式, LOT NO, INVOICE NO, Người kiểm..." oninput="renderRecTable()" style="flex:1;min-width:220px">
+      <select id="recFilter" onchange="renderRecTable()">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="checked">Chờ xác nhận (đã đổ 入力データ)</option>
+        <option value="approved">Đã xác nhận &amp; xuất hàng</option>
+        <option value="draft">Bản nháp</option>
+      </select>
+    </div>
+    <table class="rec-table">
+      <thead>
+        <tr>
+          <th>型式 / LOT NO</th>
+          <th>SL</th>
+          <th>Trạng thái</th>
+          <th>Ngày KT / Lắp / Kiểm</th>
+          <th>Ngày xuất / INVOICE NO</th>
+          <th>PDF</th>
+          <th>Cập nhật</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="recTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: CÀI ĐẶT CLOUD -->
+<div id="cfgModal" class="modal">
+  <div class="cfg-box">
+    <h3 style="margin-top:0;color:#0f4c81">⚙️ Cài đặt kết nối Google Sheets (様式-Q023 改2)</h3>
+    <p style="font-size:13px;color:#475569;line-height:1.5">Dán đường dẫn <b>Web App URL (/exec)</b> của file <code>Code_Q023.gs</code> gắn trong Google Sheets <b>様式-Q023 検査成績記録表 振動機</b> (khóa lưu riêng, không ảnh hưởng SPR-1524 / SPR-1525).</p>
+    <div class="fld" style="margin-bottom:12px">
+      <label>Google Apps Script Web App URL (/exec) *</label>
+      <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:monospace;font-size:12.5px">
+    </div>
+    <div class="fld" style="margin-bottom:10px">
+      <label>Email nhận PDF sau khi xác nhận (mặc định: factory@sanki-vn.com)</label>
+      <input id="cfgEmail" placeholder="factory@sanki-vn.com">
+    </div>
+    <div id="cfgTestMsg" class="test-msg"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button type="button" class="btn btn-draft" onclick="closeModal('cfgModal')">Đóng</button>
+      <button type="button" class="btn btn-check" onclick="testCloud()">🔌 Kiểm tra kết nối</button>
+      <button type="button" class="btn btn-appr" onclick="saveCfg()">💾 Lưu &amp; Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADER -->
+<div id="loader" class="loader">
+  <div class="loader-card" id="loaderMsg">⏳ Đang đồng bộ dữ liệu...</div>
+</div>
+
+<div id="print-area"></div>
+<div id="pdf-stage"></div>
+
+<script>
+const CFG_KEY = "q023_cloud_cfg_v1";
+const STD_CACHE_KEY = "q023_standards_cache_v1";
+const RECS_KEY = "q023_records_cache_v1";
+const TRASH_KEY = "q023_trash_cache_v1";
+const CUR_KEY = "q023_current_rec_v1";
+const ROWS_PER_PAGE = 16;
+const DEFAULT_EMAIL = "factory@sanki-vn.com";
+const REQUIRED_ROW_FIELDS = [
+  { k: "h1", label: "高さ①" },
+  { k: "h2", label: "高さ②" },
+  { k: "h3", label: "高さ③" },
+  { k: "h4", label: "高さ④" },
+  { k: "par", label: "平行度" },
+  { k: "volt", label: "入力電圧" },
+  { k: "sec", label: "搬送時間" },
+  { k: "freq", label: "周波数" },
+  { k: "curr", label: "電流値" },
+  { k: "accel", label: "加速度電圧" },
+  { k: "op", label: "動作確認" },
+  { k: "noise", label: "異音" },
+  { k: "appear", label: "外観" },
+  { k: "note", label: "備考" }
+];
+const VALID_SKIP_KEYS = REQUIRED_ROW_FIELDS.map(x => x.k);
+const SKIP_HDR_BASE = {
+  h1: "高さ①",
+  h2: "高さ②",
+  h3: "高さ③",
+  h4: "高さ④",
+  par: "平行度<br>(auto)",
+  volt: "入力電圧",
+  sec: "搬送時間<br>(Sec)",
+  freq: "周波数<br>(Hz)",
+  curr: "電流値<br>(mA)",
+  accel: "加速度電圧<br>(mV)",
+  op: "動作確認",
+  noise: "異音",
+  appear: "外観",
+  note: "備考<br>Ghi chú"
+};
+const SKIP_LABEL_MAP = {};
+REQUIRED_ROW_FIELDS.forEach(x => { SKIP_LABEL_MAP[x.k] = x.label; });
+
+// Mặc định các cột không đo theo dữ liệu lịch sử 10.326 dòng (chỉ dùng khi ô AA trên 検査基準 còn trống).
+// Nếu ô AA trên Google Sheets có cấu hình (kể cả ghi "none"), hệ thống ưu tiên tuyệt đối Google Sheets.
+const DEFAULT_SKIP_BY_MODEL = {
+  "JA-C230R YJM": ["h4","volt","sec","freq","curr","accel","op","noise"],
+  "JA-C230R YAJIMA": ["h4","volt","sec","freq","curr","accel","op","noise"],
+  "JA-C230L": ["h4"],
+  "JA-C230R": ["h4"],
+  "JA-C300L": ["h4"],
+  "JA-C300R": ["h4"],
+  "JA-C390NHL": ["h4"],
+  "JA-C390NHR": ["h4"],
+  "JA-C390NL": ["h4"],
+  "JA-C390NR": ["h4"]
+};
+
+// Dữ liệu mẫu khởi tạo từ file Excel gốc (CHỈ dùng khi chưa gắn link /exec hoặc mất mạng).
+// Ngay khi kết nối Google Sheets, hệ thống sẽ tự ghi đè bằng dữ liệu trực tiếp từ tab 検査基準.
+const FALLBACK_STANDARDS = [{"model":"PEF-100iR","drawingNo":"","productName":"BOWL FEEDER","hNom":59.0,"hPlus":0.2,"hMinus":-0.2,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.1,"fMin":217.7,"fMax":270.0,"fNom":243.85,"skipFields":null},{"model":"PEF-100iL","drawingNo":"","productName":"BOWL FEEDER","hNom":59.0,"hPlus":0.2,"hMinus":-0.2,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.1,"fMin":217.7,"fMax":270.0,"fNom":243.85,"skipFields":null},{"model":"PEF-150iBR","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.2,"fMin":240.2,"fMax":262.9,"fNom":251.55,"skipFields":null},{"model":"PEF-150iBL","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.2,"fMin":240.2,"fMax":262.9,"fNom":251.55,"skipFields":null},{"model":"PEF-150i-3R","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.0,"fMin":226.0,"fMax":239.6,"fNom":232.8,"skipFields":null},{"model":"PEF-150i-3L","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.0,"fMin":226.0,"fMax":239.6,"fNom":232.8,"skipFields":null},{"model":"PEF-150i-HR","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.3,"fMin":263.7,"fMax":276.7,"fNom":270.2,"skipFields":null},{"model":"PEF-150i-HL","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.3,"fMin":263.7,"fMax":276.7,"fNom":270.2,"skipFields":null},{"model":"PEF-150i-3HR","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.0,"fMin":252.3,"fMax":290.1,"fNom":271.2,"skipFields":null},{"model":"PEF-150i-3HL","drawingNo":"","productName":"BOWL FEEDER","hNom":86.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.0,"fMin":240.2,"fMax":262.9,"fNom":251.55,"skipFields":null},{"model":"PEF-190iR","drawingNo":"","productName":"BOWL FEEDER","hNom":102.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.7,"fMin":173.0,"fMax":199.9,"fNom":186.45,"skipFields":null},{"model":"PEF-190iL","drawingNo":"","productName":"BOWL FEEDER","hNom":102.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.7,"fMin":173.0,"fMax":199.9,"fNom":186.45,"skipFields":null},{"model":"PEF-90AR","drawingNo":"PBF-MTC-0090A-00 ⑤","productName":"BOWL FEEDER","hNom":100.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.7,"fMin":253.0,"fMax":266.4,"fNom":259.7,"skipFields":null},{"model":"PEF-90AL","drawingNo":"PBF-MTC-0090A-00 ⑤","productName":"BOWL FEEDER","hNom":100.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.7,"fMin":253.0,"fMax":266.4,"fNom":259.7,"skipFields":null},{"model":"PEF-120AR","drawingNo":"PBF-MTC-0120A-00 ④","productName":"BOWL FEEDER","hNom":115.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.7,"fMin":222.4,"fMax":231.9,"fNom":227.15,"skipFields":null},{"model":"PEF-120AL","drawingNo":"PBF-MTC-0120A-00 ④","productName":"BOWL FEEDER","hNom":115.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.7,"fMin":222.4,"fMax":231.9,"fNom":227.15,"skipFields":null},{"model":"PEF-150AR","drawingNo":"PBF-MTC-0150A-00 ④","productName":"BOWL FEEDER","hNom":137.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.0,"fMin":214.1,"fMax":222.9,"fNom":218.5,"skipFields":null},{"model":"PEF-150AL","drawingNo":"PBF-MTC-0150A-00 ④","productName":"BOWL FEEDER","hNom":137.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.0,"fMin":214.1,"fMax":222.9,"fNom":218.5,"skipFields":null},{"model":"PEF-190AR","drawingNo":"PBF-MTC-0190A-00 ④","productName":"BOWL FEEDER","hNom":187.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.5,"fMin":215.6,"fMax":233.5,"fNom":224.55,"skipFields":null},{"model":"PEF-190AL","drawingNo":"PBF-MTC-0190A-00 ④","productName":"BOWL FEEDER","hNom":187.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.5,"fMin":215.6,"fMax":233.5,"fNom":224.55,"skipFields":null},{"model":"PEF-230AR","drawingNo":"PBF-MTC-0230A-00 ⑥","productName":"BOWL FEEDER","hNom":205.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.7,"fMin":165.6,"fMax":177.2,"fNom":171.4,"skipFields":null},{"model":"PEF-230AL","drawingNo":"PBF-MTC-0230A-00 ⑥","productName":"BOWL FEEDER","hNom":205.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.7,"fMin":165.6,"fMax":177.2,"fNom":171.4,"skipFields":null},{"model":"PEF-300AR","drawingNo":"PBF-PTC-0300A-00 ⑥","productName":"BOWL FEEDER","hNom":225.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.5,"fMin":152.6,"fMax":162.7,"fNom":158.15,"skipFields":null},{"model":"PEF-300AL","drawingNo":"PBF-PTC-0300A-00 ⑥","productName":"BOWL FEEDER","hNom":225.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.5,"fMin":152.6,"fMax":162.7,"fNom":157.65,"skipFields":null},{"model":"PEF-390BR","drawingNo":"PBF-PTC-0390B-00 ⑤","productName":"BOWL FEEDER","hNom":252.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.0,"fMin":120.3,"fMax":129.2,"fNom":124.75,"skipFields":null},{"model":"PEF-390BL","drawingNo":"PBF-PTC-0390B-00 ⑤","productName":"BOWL FEEDER","hNom":252.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.0,"fMin":120.3,"fMax":129.2,"fNom":124.75,"skipFields":null},{"model":"PEF-460BR","drawingNo":"PBF-PTC-0460B-00 ⑥","productName":"BOWL FEEDER","hNom":304.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.1,"fMin":100.5,"fMax":108.9,"fNom":104.7,"skipFields":null},{"model":"PEF-460BL","drawingNo":"PBF-PTC-0460B-00 ⑥","productName":"BOWL FEEDER","hNom":304.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.1,"fMin":100.5,"fMax":108.9,"fNom":104.7,"skipFields":null},{"model":"TF-40G","drawingNo":"","productName":"INLINE FEEDER","hNom":129.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":90.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.0,"fMin":107.8,"fMax":114.0,"fNom":null,"skipFields":null},{"model":"PEF-L5A","drawingNo":"PIF-MTC-0005A-00 ⑥","productName":"INLINE FEEDER","hNom":68.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":5.0,"fMin":170.1,"fMax":180.9,"fNom":175.5,"skipFields":null},{"model":"PEF-L15A","drawingNo":"PIF-MTC-0015A-00 ⑥","productName":"INLINE FEEDER","hNom":77.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":4.3,"fMin":153.4,"fMax":163.2,"fNom":158.3,"skipFields":null},{"model":"PEF-L25A","drawingNo":"PIF-MTC-0025A-00 ⑥","productName":"INLINE FEEDER","hNom":92.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.6,"fMin":156.0,"fMax":169.9,"fNom":162.95,"skipFields":null},{"model":"PEF-L60A","drawingNo":"PIF-MTC-0060A-00 ⑥","productName":"INLINE FEEDER","hNom":119.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.0,"fMin":122.4,"fMax":134.5,"fNom":128.45,"skipFields":null},{"model":"PEF-L125A","drawingNo":"PIF-MTC-0125A-00 ⑥","productName":"INLINE FEEDER","hNom":155.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.1,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.0,"fMin":109.2,"fMax":119.8,"fNom":114.5,"skipFields":null},{"model":"PEF-L30AG","drawingNo":"PIF-MTC-030AG-00 ⑥","productName":"INLINE FEEDER","hNom":92.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.1,"fMin":178.0,"fMax":196.7,"fNom":187.35,"skipFields":null},{"model":"PEF-L75AG","drawingNo":"PIF-MTC-075AG-00 ⑥","productName":"INLINE FEEDER","hNom":110.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":7.5,"fMin":165.2,"fMax":180.8,"fNom":173.0,"skipFields":null},{"model":"PEF-L150AG","drawingNo":"PIF-MTC-150AG-00 ⑥","productName":"INLINE FEEDER","hNom":121.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.2,"fMin":121.3,"fMax":132.3,"fNom":126.8,"skipFields":null},{"model":"PEF-L200AG","drawingNo":"PIF-PTC-200AG-00 ⑥","productName":"INLINE FEEDER","hNom":155.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.6,"fMin":113.6,"fMax":122.1,"fNom":117.85,"skipFields":null},{"model":"PEF-L250AG","drawingNo":"PIF-PTC-250AG-00 ⑥","productName":"INLINE FEEDER","hNom":185.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.0,"fMin":82.0,"fMax":88.8,"fNom":85.4,"skipFields":null},{"model":"CS-0 200V","drawingNo":"ＣＳ－0－１００－０ ①","productName":"INLINE FEEDER","hNom":72.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":null,"vPlus":null,"vMinus":null,"secMax":null,"fMin":null,"fMax":null,"fNom":null,"skipFields":null},{"model":"CS-2 100V","drawingNo":"ＣＳ－２－１００－０ ②","productName":"INLINE FEEDER","hNom":140.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":null,"vPlus":null,"vMinus":null,"secMax":3.3,"fMin":null,"fMax":null,"fNom":null,"skipFields":null},{"model":"CS-2 200V","drawingNo":"ＣＳ－２－１００－０ ②","productName":"INLINE FEEDER","hNom":140.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":3.7,"fMin":55.7,"fMax":60.5,"fNom":58.1,"skipFields":null},{"model":"CS-1 100V","drawingNo":"ＣＳ－１－１００－０ ③","productName":"INLINE FEEDER","hNom":102.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":3.5,"fMin":64.0,"fMax":69.6,"fNom":66.8,"skipFields":null},{"model":"CS-1 200V","drawingNo":"ＣＳ－１－１００－０ ③","productName":"INLINE FEEDER","hNom":102.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":4.9,"fMin":63.1,"fMax":69.6,"fNom":66.35,"skipFields":null},{"model":"JA-C610R","drawingNo":"MFC-PTC-0024C-00 ⑥","productName":"BOWL FEEDER","hNom":364.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.1,"fMin":70.1,"fMax":74.4,"fNom":72.25,"skipFields":null},{"model":"JA-C610L","drawingNo":"MFC-PTC-0024C-00 ⑥","productName":"BOWL FEEDER","hNom":364.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.1,"fMin":70.1,"fMax":74.4,"fNom":72.25,"skipFields":null},{"model":"JA-C460NL","drawingNo":"MFC-PTC-0018C-00 ⑤","productName":"BOWL FEEDER","hNom":286.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.4,"fMin":165.4,"fMax":171.1,"fNom":168.25,"skipFields":null},{"model":"JA-C460NR","drawingNo":"MFC-PTC-0018C-00 ⑤","productName":"BOWL FEEDER","hNom":286.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.4,"fMin":165.4,"fMax":171.1,"fNom":168.25,"skipFields":null},{"model":"JA-C460NHL","drawingNo":"MFC-PTC-0018C-00 ⑤","productName":"BOWL FEEDER","hNom":286.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":12.2,"fMin":77.8,"fMax":86.6,"fNom":null,"skipFields":null},{"model":"JA-C460NHR","drawingNo":"MFC-PTC-0018C-00 ⑤","productName":"BOWL FEEDER","hNom":286.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":12.2,"fMin":77.8,"fMax":86.6,"fNom":null,"skipFields":null},{"model":"JA-C390NHR","drawingNo":"MFC-PTC-0015C-00 ⑤","productName":"BOWL FEEDER","hNom":279.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":12.9,"fMin":74.0,"fMax":81.3,"fNom":null,"skipFields":["h4"]},{"model":"JA-C390NHL","drawingNo":"MFC-PTC-0015C-00 ⑤","productName":"BOWL FEEDER","hNom":279.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":null,"fMin":74.0,"fMax":81.3,"fNom":null,"skipFields":["h4"]},{"model":"JA-C390NL","drawingNo":"MFC-PTC-0015C-00 ⑤","productName":"BOWL FEEDER","hNom":279.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":5.6,"fMin":160.2,"fMax":167.0,"fNom":167.0,"skipFields":["h4"]},{"model":"JA-C390NR","drawingNo":"MFC-PTC-0015C-00 ⑤","productName":"BOWL FEEDER","hNom":279.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":5.6,"fMin":160.2,"fMax":167.0,"fNom":167.0,"skipFields":["h4"]},{"model":"JA-C300L","drawingNo":"MFC-PTC-0012C-00 ④","productName":"BOWL FEEDER","hNom":225.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.9,"fMin":157.8,"fMax":167.5,"fNom":162.65,"skipFields":["h4"]},{"model":"JA-C230L","drawingNo":"MFC-MTC-0009C-00 ③","productName":"BOWL FEEDER","hNom":218.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.9,"fMin":158.9,"fMax":176.2,"fNom":167.55,"skipFields":["h4"]},{"model":"JA-C230R","drawingNo":"MFC-MTC-0009C-00 ③","productName":"BOWL FEEDER","hNom":218.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":8.9,"fMin":158.9,"fMax":176.2,"fNom":167.55,"skipFields":["h4"]},{"model":"JA-C230R YJM","drawingNo":"","productName":"BOWL FEEDER","hNom":218.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":null,"fMin":null,"fMax":null,"fNom":0.0,"skipFields":["h4","volt","sec","freq","curr","accel","op","noise"]},{"model":"JA-C300R","drawingNo":"MFC-PTC-0012C-00 ④","productName":"BOWL FEEDER","hNom":225.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.9,"fMin":157.8,"fMax":167.5,"fNom":162.65,"skipFields":["h4"]},{"model":"CS-L350AG","drawingNo":"MIF-PTC-350AG-00 ②","productName":"INLINE FEEDER","hNom":185.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":35.0,"vPlus":5.0,"vMinus":-5.0,"secMax":6.8,"fMin":49.7,"fMax":55.5,"fNom":52.6,"skipFields":null},{"model":"JA-C460N/200V 半波","drawingNo":"","productName":"BOWL FEEDER","hNom":286.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":null,"fMin":77.8,"fMax":86.6,"fNom":82.2,"skipFields":null},{"model":"CA-150L","drawingNo":"MBF-MTC-13541-00","productName":"BOWL FEEDER","hNom":132.8,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":2.56,"fMin":172.8,"fMax":183.3,"fNom":178.05,"skipFields":null},{"model":"CA-150R","drawingNo":"MBF-MTC-13541-00","productName":"BOWL FEEDER","hNom":132.8,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":2.56,"fMin":172.8,"fMax":183.3,"fNom":178.05,"skipFields":null},{"model":"CA-190R","drawingNo":"MBF-MTC-13542-00","productName":"BOWL FEEDER","hNom":185.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":2.26,"fMin":177.3,"fMax":187.6,"fNom":182.45,"skipFields":null},{"model":"CA-190L","drawingNo":"MBF-MTC-13542-00","productName":"BOWL FEEDER","hNom":185.5,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":2.26,"fMin":177.3,"fMax":187.6,"fNom":182.45,"skipFields":null},{"model":"CA-230L","drawingNo":"MBF-MTC-13543-00","productName":"BOWL FEEDER","hNom":198.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":1.96,"fMin":163.4,"fMax":167.7,"fNom":165.55,"skipFields":null},{"model":"CA-230R","drawingNo":"MBF-MTC-13543-00","productName":"BOWL FEEDER","hNom":198.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":1.96,"fMin":163.4,"fMax":167.7,"fNom":165.55,"skipFields":null},{"model":"CA-300R","drawingNo":"MBF-MTC-13544-00","productName":"BOWL FEEDER","hNom":220.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":1.88,"fMin":150.8,"fMax":155.6,"fNom":153.2,"skipFields":null},{"model":"CA-300L","drawingNo":"MBF-MTC-13544-00","productName":"BOWL FEEDER","hNom":220.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":1.88,"fMin":150.8,"fMax":155.6,"fNom":153.2,"skipFields":null},{"model":"CA-390R","drawingNo":"MBF-MTC-13545-00","productName":"BOWL FEEDER","hNom":266.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":2.24,"fMin":124.3,"fMax":128.6,"fNom":126.45,"skipFields":null},{"model":"CA-390L","drawingNo":"MBF-MTC-13545-00","productName":"BOWL FEEDER","hNom":266.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":2.24,"fMin":124.3,"fMax":128.6,"fNom":126.45,"skipFields":null},{"model":"CA-460R","drawingNo":"MBF-MTC-13546-00","productName":"BOWL FEEDER","hNom":300.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":3.2,"fMin":94.2,"fMax":104.2,"fNom":99.2,"skipFields":null},{"model":"CA-460L","drawingNo":"MBF-MTC-13546-00","productName":"BOWL FEEDER","hNom":300.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":100.0,"vPlus":5.0,"vMinus":-5.0,"secMax":3.2,"fMin":94.2,"fMax":104.2,"fNom":99.2,"skipFields":null},{"model":"PEF-L200AG (YKK)","drawingNo":"","productName":"INLINE FEEDER","hNom":155.0,"hPlus":0.3,"hMinus":-0.3,"parMax":0.2,"vNom":50.0,"vPlus":5.0,"vMinus":-5.0,"secMax":9.2,"fMin":113.2,"fMax":122.9,"fNom":118.05,"skipFields":null}];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s === null || s === undefined ? "" : s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+let appCfg = { apiUrl: "", email: DEFAULT_EMAIL };
+let standards = [];
+let stdSource = "offline"; // live | cache | offline
+let records = [];
+let trashRecords = [];
+let recView = "active";
+let S = null;
+let editUnlocked = false;
+
+function todayYMD() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function nowStampShort() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return String(d.getFullYear()).slice(-2) + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+function genId() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return "Q023-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+
+function toNum(v) {
+  if (v === null || v === undefined) return null;
+  const s = String(v).replace(/,/g, ".").trim();
+  if (!s || s === "-") return null;
+  const n = Number(s);
+  return isNaN(n) ? null : n;
+}
+
+function fmtNum(v, maxDec) {
+  if (v === null || v === undefined || v === "") return "";
+  const n = Number(v);
+  if (isNaN(n)) return String(v);
+  if (maxDec === undefined) return String(Math.round(n * 10000) / 10000);
+  return String(Number(n.toFixed(maxDec)));
+}
+
+function fmtSignedTol(v) {
+  if (v === null || v === undefined || v === "") return "";
+  const n = Number(v);
+  if (isNaN(n)) return String(v);
+  return n > 0 ? "+" + fmtNum(n) : fmtNum(n);
+}
+
+function fmtDateDMY(ymd) {
+  if (!ymd) return "";
+  const m = String(ymd).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if (!m) return String(ymd);
+  return String(m[3]).padStart(2, "0") + "/" + String(m[2]).padStart(2, "0") + "/" + m[1];
+}
+
+function fmtDateJP(stampOrYmd) {
+  if (!stampOrYmd) return "年 &nbsp;&nbsp;&nbsp; 月 &nbsp;&nbsp;&nbsp; 日";
+  const s = String(stampOrYmd).trim();
+  let m = s.match(/^(\d{2})\/(\d{2})\/(\d{2})/);
+  if (m) return "20" + m[1] + "年 " + m[2] + "月 " + m[3] + "日";
+  m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if (m) return m[1] + "年 " + String(m[2]).padStart(2,"0") + "月 " + String(m[3]).padStart(2,"0") + "日";
+  return esc(s);
+}
+
+function defaultSerialPrefix(model) {
+  const m = String(model || "").trim();
+  if (!m) return "";
+  // Theo lịch sử 入力データ: JA-C230R YJM / YAJIMA -> JA-C230R   <LOT NO>
+  return m.replace(/\s+(YJM|YAJIMA)$/i, "").trim();
+}
+
+function computeSerialHead(model, lotNo) {
+  const lot = String(lotNo || "").trim().toUpperCase();
+  const pfx = defaultSerialPrefix(model);
+  if (!pfx) return lot;
+  if (!lot) return pfx;
+  return pfx + "   " + lot; // Đúng 3 dấu cách theo lịch sử 入力データ
+}
+
+function emptyRow(idx) {
+  return {
+    branch: String(idx + 1).padStart(2, "0"),
+    h1:"", h2:"", h3:"", h4:"",
+    par:"", parManual:false,
+    volt:"", sec:"", freq:"", curr:"", accel:"",
+    op:"", noise:"", appear:"", note:""
+  };
+}
+
+function freshRecord() {
+  const rows = [];
+  for (let i = 0; i < 5; i++) rows.push(emptyRow(i));
+  return {
+    id: genId(),
+    status: "draft",
+    updatedAt: "",
+    pdfStatus: "",
+    model: "",
+    productName: "",
+    drawingNo: "",
+    specStd: "SIR-3070",
+    lotNo: "",
+    serialHead: "",
+    manualHead: false,
+    lotSize: 5,
+    assembler: "",
+    place: "SANKI VIET NAM",
+    inspector: "",
+    inspectDate: todayYMD(),
+    temp: "",
+    weather: "",
+    rev: "",
+    shipDate: "",
+    invoiceNo: "",
+    verdict: "OK",
+    verdictManual: false,
+    lotNotes: "",
+    checkName: "",
+    checkTime: "",
+    approverName: "",
+    approverTime: "",
+    overrideSkip: false,
+    inspectCompleted: false,
+    locked: false,
+    rows: rows
+  };
+}
+
+function normalizeRecord(raw) {
+  const b = freshRecord();
+  if (!raw || typeof raw !== "object") return b;
+  const r = Object.assign(b, raw);
+  const sz = Math.max(1, Math.min(50, parseInt(r.lotSize, 10) || 1));
+  r.lotSize = sz;
+  const srcRows = Array.isArray(raw.rows) ? raw.rows : [];
+  r.rows = [];
+  for (let i = 0; i < sz; i++) {
+    const it = Object.assign(emptyRow(i), srcRows[i] || {});
+    it.branch = String(i + 1).padStart(2, "0");
+    r.rows.push(it);
+  }
+  if (!r.specStd) r.specStd = "SIR-3070";
+  if (!r.place) r.place = "SANKI VIET NAM";
+  r.inspectCompleted = !!(raw.inspectCompleted || r.status === "checked" || r.status === "approved" || String(r.checkName || "").trim());
+  r.locked = typeof raw.locked === "boolean" ? raw.locked : (r.status === "approved" || r.status === "checked");
+  return r;
+}
+
+function findStd(model) {
+  const target = String(model || "").trim().toUpperCase();
+  if (!target) return null;
+  return standards.find(x => String(x.model || "").trim().toUpperCase() === target) || null;
+}
+
+function getModelSkipMeta(model) {
+  const target = String(model || "").trim().toUpperCase();
+  if (!target) return { list: [], source: "none" };
+  const std = findStd(target);
+  if (std && Array.isArray(std.skipFields)) {
+    const clean = std.skipFields.filter((k, idx, arr) => VALID_SKIP_KEYS.indexOf(k) >= 0 && arr.indexOf(k) === idx);
+    return { list: clean, source: "sheet" };
+  }
+  if (DEFAULT_SKIP_BY_MODEL[target]) {
+    return { list: DEFAULT_SKIP_BY_MODEL[target].slice(), source: "default" };
+  }
+  return { list: [], source: "none" };
+}
+
+function getModelSkipList(model) {
+  return getModelSkipMeta(model).list;
+}
+
+function getActiveSkipSet(model) {
+  if (S && S.overrideSkip) return new Set();
+  return new Set(getModelSkipList(model));
+}
+
+function hasRealDataInSkipCols(rec, skipList) {
+  if (!rec || !Array.isArray(rec.rows) || !skipList || !skipList.length) return false;
+  return rec.rows.some(r => skipList.some(k => {
+    const v = String(r[k] === null || r[k] === undefined ? "" : r[k]).trim();
+    return v !== "" && v !== "-";
+  }));
+}
+
+function applySkipValues(prevSkipList, nextSkipList, clearOldStale) {
+  const prevArr = Array.isArray(prevSkipList) ? prevSkipList : [];
+  const nextSet = new Set(Array.isArray(nextSkipList) ? nextSkipList : []);
+  if (!S || !Array.isArray(S.rows)) return;
+  S.rows.forEach(r => {
+    let heightTouched = false;
+    if (clearOldStale) {
+      prevArr.forEach(k => {
+        if (!nextSet.has(k) && String(r[k] || "").trim() === "-") {
+          r[k] = "";
+          if (k === "h1" || k === "h2" || k === "h3" || k === "h4") heightTouched = true;
+        }
+      });
+    }
+    if (!S.overrideSkip) {
+      nextSet.forEach(k => {
+        r[k] = "-";
+        if (k === "h1" || k === "h2" || k === "h3" || k === "h4") heightTouched = true;
+      });
+    }
+    if (heightTouched && !nextSet.has("par")) {
+      r.parManual = false;
+      r.par = calcParFromRow(r);
+    }
+  });
+}
+
+function updateSkipBar(std) {
+  const bar = $("skipBar");
+  const txt = $("skipBarText");
+  const chk = $("chkOverrideSkip");
+  if (!bar || !txt || !chk) return;
+  const meta = getModelSkipMeta(S.model);
+  if (!meta.list.length) {
+    bar.className = "skip-bar";
+    chk.checked = false;
+    return;
+  }
+  const isLocked = isFormLocked();
+  const names = meta.list.map(k => SKIP_LABEL_MAP[k] || k).join(", ");
+  const srcTxt = meta.source === "sheet" ? "検査基準!AA" : "mặc định hệ thống";
+  chk.checked = !!S.overrideSkip;
+  chk.disabled = isLocked;
+  if (S.overrideSkip) {
+    bar.className = "skip-bar active ovr";
+    txt.innerHTML = "⚠️ <b>Đang mở ô khóa tạm (ngoại lệ):</b> Phải nhập đủ cả " + meta.list.length + " chỉ tiêu (" + esc(names) + ") trước khi hoàn thành.";
+  } else {
+    bar.className = "skip-bar active";
+    txt.innerHTML = "🔒 <b>Tự ẩn &amp; điền <code>-</code> (" + srcTxt + "):</b> " + esc(names) + " (" + meta.list.length + " cột không cần đo cho <b>" + esc(S.model) + "</b>).";
+  }
+}
+
+function toggleOverrideSkip() {
+  if (isFormLocked()) return;
+  const chk = $("chkOverrideSkip");
+  const wantOverride = !!(chk && chk.checked);
+  const skipList = getModelSkipList(S.model);
+  if (!wantOverride && skipList.length > 0 && hasRealDataInSkipCols(S, skipList)) {
+    if (!confirm("Đang có số đo thực tế trong các ô không đo mặc định. Khóa lại sẽ chuyển các ô đó về dấu '-'. Bạn có chắc không?")) {
+      if (chk) chk.checked = true;
+      return;
+    }
+  }
+  S.overrideSkip = wantOverride;
+  if (!S.overrideSkip) {
+    applySkipValues([], skipList, false);
+  }
+  if (wantOverride) S.inspectCompleted = false;
+  renderSpecBanner(findStd(S.model));
+  updateMeasStdHeaders(findStd(S.model));
+  renderMeasTable();
+  syncCheckGateLive();
+  saveLocalCur();
+}
+
+// ==================== ĐÁNH GIÁ OK / NG ====================
+function checkCellStatus(field, val, std) {
+  const s = String(val === null || val === undefined ? "" : val).trim();
+  if (!s || s === "-") return "na";
+  if (field === "op" || field === "noise" || field === "appear") {
+    const up = s.toUpperCase();
+    if (up === "×" || up === "X" || up === "NG") return "ng";
+    return "ok";
+  }
+  if (!std) return "ok";
+  const n = toNum(s);
+  if (n === null) return "ng";
+  const eps = 1e-6;
+  if (field === "h1" || field === "h2" || field === "h3" || field === "h4") {
+    if (std.hNom === null) return "ok";
+    const lo = std.hNom + (std.hMinus !== null ? std.hMinus : 0);
+    const hi = std.hNom + (std.hPlus !== null ? std.hPlus : 0);
+    return (n < lo - eps || n > hi + eps) ? "ng" : "ok";
+  }
+  if (field === "par") {
+    if (std.parMax === null) return "ok";
+    return (n > std.parMax + eps) ? "ng" : "ok";
+  }
+  if (field === "volt") {
+    if (std.vNom === null) return "ok";
+    const lo = std.vNom + (std.vMinus !== null ? std.vMinus : -5);
+    const hi = std.vNom + (std.vPlus !== null ? std.vPlus : 5);
+    return (n < lo - eps || n > hi + eps) ? "ng" : "ok";
+  }
+  if (field === "sec") {
+    if (std.secMax === null) return "ok";
+    return (n > std.secMax + eps) ? "ng" : "ok";
+  }
+  if (field === "freq") {
+    if (std.fMin === null && std.fMax === null) return "ok";
+    if (std.fMin !== null && n < std.fMin - eps) return "ng";
+    if (std.fMax !== null && n > std.fMax + eps) return "ng";
+    return "ok";
+  }
+  return "ok";
+}
+
+function calcParFromRow(row) {
+  const raw = [row.h1, row.h2, row.h3, row.h4].map(v => String(v === null || v === undefined ? "" : v).trim());
+  const vals = raw.map(toNum).filter(x => x !== null);
+  if (vals.length === 0) {
+    if (raw.every(s => s === "-")) return "-";
+    return "";
+  }
+  if (vals.length === 1) return "0";
+  const diff = Math.max.apply(null, vals) - Math.min.apply(null, vals);
+  return String(Number(diff.toFixed(2)));
+}
+
+// ==================== STORAGE & CLOUD ====================
+function showLoader(msg) { $("loaderMsg").textContent = msg || "⏳ Đang xử lý..."; $("loader").classList.add("open"); }
+function hideLoader() { $("loader").classList.remove("open"); }
+function closeModal(id) { $(id).classList.remove("open"); }
+function setBanner(cls, html) { $("stBox").className = "alert " + cls; $("stBox").innerHTML = html; }
+
+function loadLocal() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+    if (c && typeof c === "object") appCfg = Object.assign(appCfg, c);
+  } catch (e) {}
+  try {
+    const cached = JSON.parse(localStorage.getItem(STD_CACHE_KEY) || "null");
+    if (Array.isArray(cached) && cached.length > 0) {
+      standards = cached;
+      stdSource = "cache";
+    }
+  } catch (e) {}
+  if (!standards.length) {
+    standards = FALLBACK_STANDARDS.slice();
+    stdSource = "offline";
+  }
+  try {
+    const r = JSON.parse(localStorage.getItem(RECS_KEY) || "[]");
+    if (Array.isArray(r)) records = r.map(normalizeRecord);
+  } catch (e) {}
+  try {
+    const tr = JSON.parse(localStorage.getItem(TRASH_KEY) || "[]");
+    if (Array.isArray(tr)) trashRecords = tr.map(normalizeRecord);
+  } catch (e) {}
+  try {
+    const cur = JSON.parse(localStorage.getItem(CUR_KEY) || "null");
+    if (cur && cur.id) S = normalizeRecord(cur);
+  } catch (e) {}
+  if (!S) S = freshRecord();
+}
+
+function saveLocalCur() {
+  try { localStorage.setItem(CUR_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+function upsertLocalRec(rec) {
+  const clone = JSON.parse(JSON.stringify(rec));
+  const idx = records.findIndex(x => String(x.id) === String(rec.id));
+  if (idx >= 0) records[idx] = clone;
+  else records.unshift(clone);
+  try { localStorage.setItem(RECS_KEY, JSON.stringify(records)); } catch (e) {}
+  $("recCnt").textContent = records.length;
+}
+
+// GET có fallback JSONP (tránh lỗi CORS trên Google Workspace)
+function apiGet(params) {
+  const base = appCfg.apiUrl.trim();
+  const sep = base.indexOf("?") >= 0 ? "&" : "?";
+  const qs = Object.keys(params).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(params[k])).join("&");
+  const fullUrl = base + sep + qs + "&t=" + Date.now();
+
+  return fetch(fullUrl, { method: "GET", redirect: "follow" })
+    .then(res => res.text())
+    .then(txt => {
+      if (txt.trim().startsWith("<")) throw new Error("HTML_AUTH");
+      return JSON.parse(txt);
+    })
+    .catch(() => new Promise((resolve, reject) => {
+      const cb = "q023_cb_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+      const sc = document.createElement("script");
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Quá thời gian kết nối Apps Script (kiểm tra quyền Anyone)."));
+      }, 20000);
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cb];
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+      }
+      window[cb] = data => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(data);
+      };
+      sc.onerror = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Lỗi tải dữ liệu qua JSONP."));
+      };
+      sc.src = fullUrl + "&callback=" + encodeURIComponent(cb);
+      document.body.appendChild(sc);
+    }));
+}
+
+async function apiPost(payload, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 35000);
+  try {
+    const res = await fetch(appCfg.apiUrl.trim(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      signal: ctrl.signal,
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    if (text.trim().startsWith("<")) throw new Error("Apps Script yêu cầu đăng nhập — kiểm tra quyền Anyone.");
+    return JSON.parse(text);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function updateSourceBadge() {
+  const el = $("stdSourcePill");
+  if (stdSource === "live") {
+    el.className = "src-pill src-live";
+    el.textContent = "検査基準: Live (" + standards.length + ")";
+  } else if (stdSource === "cache") {
+    el.className = "src-pill src-cache";
+    el.textContent = "検査基準: Cache (" + standards.length + ")";
+  } else {
+    el.className = "src-pill src-off";
+    el.textContent = "検査基準: Mẫu offline (" + standards.length + ")";
+  }
+  $("modelCntLbl").textContent = standards.length + " model";
+  $("cloudBadge").innerHTML = appCfg.apiUrl
+    ? '<span style="color:#15803d;font-weight:700">● Đã gắn /exec</span>'
+    : '<span style="color:#b45309;font-weight:700">○ Chưa gắn link /exec (⚙️ Cài đặt)</span>';
+  $("recCnt").textContent = records.length;
+}
+
+function populateModelDatalist() {
+  const dl = $("modelList");
+  dl.innerHTML = standards.map(s => '<option value="' + esc(s.model) + '"></option>').join("");
+  updateSourceBadge();
+}
+
+async function syncFromCloud(showAlert) {
+  if (!appCfg.apiUrl) {
+    if (showAlert) alert("Chưa cài đặt URL Apps Script (/exec). Vào ⚙️ Cài đặt Cloud trước.");
+    return;
+  }
+  showLoader("⏳ Đang tải 検査基準 & danh sách phiếu từ Google Sheets...");
+  try {
+    const json = await apiGet({ action: "init", limit: 300 });
+    if (!json || !json.ok) throw new Error((json && json.error) || "Phản hồi lỗi");
+    if (Array.isArray(json.standards) && json.standards.length > 0) {
+      standards = json.standards;
+      stdSource = "live";
+      localStorage.setItem(STD_CACHE_KEY, JSON.stringify(standards));
+      populateModelDatalist();
+      const skAfter = getModelSkipList(S.model);
+      if (skAfter.length && !S.overrideSkip) {
+        if (hasRealDataInSkipCols(S, skAfter)) S.overrideSkip = true;
+        else applySkipValues([], skAfter, false);
+      }
+      applyStandardToCurrent(false);
+      renderMeasTable();
+    }
+    if (Array.isArray(json.records)) {
+      records = json.records.map(normalizeRecord);
+      localStorage.setItem(RECS_KEY, JSON.stringify(records));
+    }
+    if (Array.isArray(json.trash)) {
+      trashRecords = json.trash.map(normalizeRecord);
+      localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords));
+    }
+    $("recCnt").textContent = records.length;
+    if ($("recActiveCnt")) $("recActiveCnt").textContent = records.length;
+    if ($("recTrashCnt")) $("recTrashCnt").textContent = trashRecords.length;
+    renderRecTable();
+    if (showAlert) setBanner("a-ok", "Đã đồng bộ thành công <b>" + standards.length + " model</b> từ <code>検査基準</code> và <b>" + records.length + " phiếu</b>.");
+  } catch (err) {
+    if (showAlert) alert("Lỗi đồng bộ Google Sheets: " + err.message);
+  } finally {
+    hideLoader();
+  }
+}
+
+async function reloadStandardsOnly() {
+  if (!appCfg.apiUrl) {
+    openCfg();
+    return;
+  }
+  showLoader("⏳ Đang tải mới tab 検査基準...");
+  try {
+    const json = await apiGet({ action: "standards" });
+    if (!json || !json.ok || !Array.isArray(json.standards)) throw new Error((json && json.error) || "Lỗi đọc 検査基準");
+    standards = json.standards;
+    stdSource = "live";
+    localStorage.setItem(STD_CACHE_KEY, JSON.stringify(standards));
+    populateModelDatalist();
+    const skReload = getModelSkipList(S.model);
+    if (skReload.length && !S.overrideSkip) {
+      if (hasRealDataInSkipCols(S, skReload)) S.overrideSkip = true;
+      else applySkipValues([], skReload, false);
+    }
+    applyStandardToCurrent(false);
+    renderMeasTable();
+    setBanner("a-ok", "Đã cập nhật <b>" + standards.length + " model</b> trực tiếp từ sheet <code>検査基準</code>.");
+  } catch (err) {
+    alert("Không thể tải 検査基準: " + err.message);
+  } finally {
+    hideLoader();
+  }
+}
+
+// ==================== SETTINGS MODAL ====================
+function openCfg() {
+  $("cfgUrl").value = appCfg.apiUrl || "";
+  $("cfgEmail").value = appCfg.email || DEFAULT_EMAIL;
+  const m = $("cfgTestMsg"); m.className = "test-msg"; m.textContent = "";
+  $("cfgModal").classList.add("open");
+}
+
+async function testCloud() {
+  const url = $("cfgUrl").value.trim();
+  const m = $("cfgTestMsg");
+  if (!url) { m.className = "test-msg err"; m.textContent = "Vui lòng dán URL /exec trước."; return; }
+  m.className = "test-msg wait"; m.textContent = "⏳ Đang kiểm tra kết nối...";
+  const old = appCfg.apiUrl;
+  appCfg.apiUrl = url;
+  try {
+    const json = await apiGet({ action: "ping" });
+    if (json && json.ok) {
+      m.className = "test-msg ok";
+      m.textContent = "✅ Kết nối OK! Phiên bản: " + (json.version || "") + " · Số dòng 入力データ hiện có: " + (json.inputRows || 0);
+    } else {
+      throw new Error((json && json.error) || "Không hợp lệ");
+    }
+  } catch (err) {
+    m.className = "test-msg err";
+    m.textContent = "Lỗi kết nối: " + err.message;
+  } finally {
+    appCfg.apiUrl = old;
+  }
+}
+
+async function saveCfg() {
+  appCfg.apiUrl = $("cfgUrl").value.trim();
+  appCfg.email = $("cfgEmail").value.trim() || DEFAULT_EMAIL;
+  localStorage.setItem(CFG_KEY, JSON.stringify(appCfg));
+  updateSourceBadge();
+  closeModal("cfgModal");
+  if (appCfg.apiUrl) await syncFromCloud(true);
+}
+
+// ==================== UI SYNC & RENDER ====================
+function applyStandardToCurrent(forceUpdateFields) {
+  const std = findStd(S.model);
+  if (std) {
+    if (forceUpdateFields || !S.productName) S.productName = std.productName || "";
+    S.drawingNo = std.drawingNo || "";
+  } else if (forceUpdateFields) {
+    S.productName = "";
+    S.drawingNo = "";
+  }
+  $("prodNameInp").value = S.productName || "";
+  $("dwgInp").value = S.drawingNo || "";
+  renderSpecBanner(std);
+  updateMeasStdHeaders(std);
+}
+
+function renderSpecBanner(std) {
+  const body = $("specBannerBody");
+  const sum = $("stdSummaryTxt");
+  if (!std) {
+    sum.textContent = S.model ? ("Không tìm thấy '" + S.model + "' trong 検査基準") : "Chưa chọn 型式";
+    body.innerHTML = '<tr><td colspan="6" style="color:#64748b;padding:8px">Chưa có dữ liệu tiêu chuẩn cho model này.</td></tr>';
+    return;
+  }
+  sum.textContent = "Model: " + std.model + (std.drawingNo ? " · " + std.drawingNo : " · (Chưa có mã bản vẽ)");
+  const hStr = std.hNom !== null
+    ? (fmtNum(std.hNom) + " (" + fmtSignedTol(std.hPlus) + " / " + fmtSignedTol(std.hMinus) + ")"
+      + "<br><span style='color:#475569;font-size:11px'>[" + fmtNum(std.hNom + (std.hMinus || 0), 2) + " 〜 " + fmtNum(std.hNom + (std.hPlus || 0), 2) + "]</span>")
+    : "-";
+  const parStr = std.parMax !== null ? ("≤ " + fmtNum(std.parMax)) : "-";
+  const vStr = std.vNom !== null
+    ? (fmtNum(std.vNom) + " (" + fmtSignedTol(std.vPlus) + " / " + fmtSignedTol(std.vMinus) + ")"
+      + "<br><span style='color:#475569;font-size:11px'>[" + fmtNum(std.vNom + (std.vMinus || 0), 1) + " 〜 " + fmtNum(std.vNom + (std.vPlus || 0), 1) + "]</span>")
+    : "-";
+  const secStr = std.secMax !== null ? ("≤ " + fmtNum(std.secMax) + " Sec") : "-";
+  const fStr = (std.fMin !== null || std.fMax !== null)
+    ? (fmtNum(std.fMin) + " 〜 " + fmtNum(std.fMax) + " Hz")
+    : "-";
+  const skipMeta = getModelSkipMeta(S.model);
+  const skipSet = getActiveSkipSet(S.model);
+  const tagSkip = '<div style="font-size:10.5px;color:#64748b;font-weight:700;margin-top:2px">(không đo → -)</div>';
+  const hSkipNote = ["h1","h2","h3","h4"].filter(k => skipSet.has(k)).map(k => SKIP_LABEL_MAP[k]);
+  const hCell = hStr + (hSkipNote.length ? '<div style="font-size:10.5px;color:#64748b;font-weight:700;margin-top:2px">(bỏ ' + hSkipNote.join(", ") + ' → -)</div>' : "");
+  const parCell = skipSet.has("par") ? ('<span style="color:#64748b">—</span>' + tagSkip) : parStr;
+  const vCell = skipSet.has("volt") ? ('<span style="color:#64748b">—</span>' + tagSkip) : vStr;
+  const secCell = skipSet.has("sec") ? ('<span style="color:#64748b">—</span>' + tagSkip) : secStr;
+  const fCell = skipSet.has("freq") ? ('<span style="color:#64748b">—</span>' + tagSkip) : fStr;
+  const caCell = (skipSet.has("curr") && skipSet.has("accel"))
+    ? ('<span style="color:#64748b;font-weight:700">—</span>' + tagSkip)
+    : ((skipSet.has("curr") || skipSet.has("accel"))
+      ? ('Đo ' + (skipSet.has("curr") ? "加速度 (mV)" : "電流値 (mA)") + tagSkip)
+      : 'Đo &amp; ghi nhận<br><span style="font-size:11px">(không giới hạn cứng)</span>');
+  const noteRow = skipMeta.list.length > 0
+    ? '<tr><td colspan="6" style="background:' + (S.overrideSkip ? '#fffbeb' : '#f1f5f9') + ';color:' + (S.overrideSkip ? '#92400e' : '#334155') + ';font-size:11.5px;padding:4px 8px;text-align:left">'
+      + (S.overrideSkip ? '⚠️ Đang mở khóa ngoại lệ: yêu cầu nhập lại toàn bộ ' : '🔒 Chỉ tiêu không cần đo (' + (skipMeta.source === "sheet" ? '検査基準!AA' : 'mặc định') + ', tự điền <code>-</code>): ')
+      + '<b>' + esc(skipMeta.list.map(k => SKIP_LABEL_MAP[k] || k).join(", ")) + '</b></td></tr>'
+    : '';
+  body.innerHTML = '<tr>'
+    + '<td class="val">' + hCell + '</td>'
+    + '<td class="val">' + parCell + '</td>'
+    + '<td class="val">' + vCell + '</td>'
+    + '<td class="val">' + secCell + '</td>'
+    + '<td class="val">' + fCell + '</td>'
+    + '<td style="color:#475569">' + caCell + '</td>'
+    + '</tr>' + noteRow;
+}
+
+function updateMeasStdHeaders(std) {
+  const skipSet = getActiveSkipSet(S ? S.model : "");
+  const hTxt = std && std.hNom !== null ? (fmtNum(std.hNom) + "±" + fmtNum(Math.abs(std.hPlus || 0))) : "-";
+  const stdVals = {
+    h1: hTxt, h2: hTxt, h3: hTxt, h4: hTxt,
+    par: std && std.parMax !== null ? ("≤" + fmtNum(std.parMax)) : "-",
+    volt: std && std.vNom !== null ? (fmtNum(std.vNom) + "±" + fmtNum(Math.abs(std.vPlus || 0))) : "-",
+    sec: std && std.secMax !== null ? ("≤" + fmtNum(std.secMax)) : "-",
+    freq: std && (std.fMin !== null || std.fMax !== null) ? (fmtNum(std.fMin) + "~" + fmtNum(std.fMax)) : "-",
+    curr: "-", accel: "-", op: "〇/-", noise: "〇/-", appear: "〇/-", note: "-"
+  };
+  VALID_SKIP_KEYS.forEach(k => {
+    const isSk = skipSet.has(k);
+    const hdrEl = $("hdr_" + k);
+    if (hdrEl) {
+      hdrEl.classList.toggle("th-skip", isSk);
+      if (k === "par") {
+        hdrEl.innerHTML = isSk ? '平行度<br><span style="font-size:10px">(không đo)</span>' : SKIP_HDR_BASE[k];
+      } else if (isSk) {
+        hdrEl.innerHTML = SKIP_HDR_BASE[k] + '<br><span style="font-size:9.5px">(tự -)</span>';
+      } else {
+        hdrEl.innerHTML = SKIP_HDR_BASE[k].replace(/^(.*?)(<br>|$)/, '$1 <span style="color:#dc2626">*</span>$2');
+      }
+    }
+    const thEl = $("th_" + k);
+    if (thEl) {
+      thEl.classList.toggle("th-skip", isSk);
+      thEl.textContent = isSk ? "-" : stdVals[k];
+    }
+  });
+}
+
+function syncToDOM() {
+  $("modelInp").value = S.model || "";
+  $("prodNameInp").value = S.productName || "";
+  $("dwgInp").value = S.drawingNo || "";
+  $("specStdInp").value = S.specStd || "SIR-3070";
+  $("lotNoInp").value = S.lotNo || "";
+  $("chkManualHead").checked = !!S.manualHead;
+  $("serHeadInp").readOnly = !S.manualHead;
+  $("serHeadInp").className = S.manualHead ? "inp-y" : "inp-b";
+  $("serHeadInp").value = S.serialHead || "";
+  $("lotSizeInp").value = S.lotSize || 5;
+  $("sampleSizeInp").value = S.lotSize || 5;
+  $("assemblerInp").value = S.assembler || "";
+  $("placeInp").value = S.place || "SANKI VIET NAM";
+  $("inspectorInp").value = S.inspector || "";
+  $("inspectDateInp").value = S.inspectDate || "";
+  $("tempInp").value = (S.temp !== null && S.temp !== undefined) ? S.temp : "";
+  $("weatherInp").value = S.weather || "";
+  $("revInp").value = S.rev || "";
+  $("shipDateInp").value = S.shipDate || "";
+  $("invoiceNoInp").value = S.invoiceNo || "";
+  $("lotNotesInp").value = S.lotNotes || "";
+  $("sgCheck").value = S.checkName || "";
+  $("sgtCheck").value = S.checkTime || "";
+  $("sgAppr").value = S.approverName || "";
+  $("sgtAppr").value = S.approverTime || "";
+
+  updatePageHint();
+  applyStandardToCurrent(false);
+  renderMeasTable();
+  renderVerdictBtns();
+  renderStampPreview("Check");
+  renderStampPreview("Appr");
+  updateStatusUI();
+}
+
+function updatePageHint() {
+  const n = Math.max(1, parseInt(S.lotSize, 10) || 1);
+  const pages = Math.ceil(n / ROWS_PER_PAGE);
+  $("pageHintInp").value = pages === 1
+    ? "1 trang (P1/1 · đủ 16 ô chuẩn)"
+    : pages + " trang (P1/" + pages + " → P" + pages + "/" + pages + ")";
+}
+
+function toggleManualHead() {
+  if (isFormLocked()) return;
+  S.manualHead = $("chkManualHead").checked;
+  $("serHeadInp").readOnly = !S.manualHead;
+  $("serHeadInp").className = S.manualHead ? "inp-y" : "inp-b";
+  if (!S.manualHead) {
+    S.serialHead = computeSerialHead(S.model, S.lotNo);
+    $("serHeadInp").value = S.serialHead;
+    refreshSerialCells();
+  }
+  saveLocalCur();
+}
+
+function onModelInput() {
+  if (isFormLocked()) return;
+  const prevModel = S.model || "";
+  const prevSkip = getModelSkipList(prevModel);
+  const nextModel = $("modelInp").value.trim();
+  const changed = nextModel.toUpperCase() !== prevModel.toUpperCase();
+  S.model = nextModel;
+  $("modelInp").classList.remove("miss", "miss-pulse");
+  if (changed) {
+    S.overrideSkip = false;
+    S.inspectCompleted = false;
+    const nextSkip = getModelSkipList(nextModel);
+    applySkipValues(prevSkip, nextSkip, true);
+  }
+  if (!S.manualHead) {
+    S.serialHead = computeSerialHead(S.model, S.lotNo);
+    $("serHeadInp").value = S.serialHead;
+  }
+  applyStandardToCurrent(true);
+  renderMeasTable();
+  syncCheckGateLive();
+  saveLocalCur();
+}
+
+function onLotOrSizeChange() {
+  if (isFormLocked()) return;
+  $("lotNoInp").classList.remove("miss", "miss-pulse");
+  $("lotSizeInp").classList.remove("miss", "miss-pulse");
+  $("serHeadInp").classList.remove("miss", "miss-pulse");
+  S.lotNo = $("lotNoInp").value.trim().toUpperCase();
+  if (!S.manualHead) {
+    S.serialHead = computeSerialHead(S.model, S.lotNo);
+    $("serHeadInp").value = S.serialHead;
+  }
+  const szRaw = parseInt($("lotSizeInp").value, 10);
+  if (!isNaN(szRaw) && szRaw >= 1) {
+    const newSz = Math.min(50, szRaw);
+    const grew = newSz > S.rows.length;
+    S.lotSize = newSz;
+    $("sampleSizeInp").value = newSz;
+    while (S.rows.length < newSz) {
+      const nr = emptyRow(S.rows.length);
+      getActiveSkipSet(S.model).forEach(k => { nr[k] = "-"; });
+      if (!getActiveSkipSet(S.model).has("par")) nr.par = calcParFromRow(nr);
+      S.rows.push(nr);
+    }
+    if (S.rows.length > newSz) S.rows = S.rows.slice(0, newSz);
+    if (grew) S.inspectCompleted = false;
+    updatePageHint();
+    renderMeasTable();
+  }
+  syncCheckGateLive();
+  saveLocalCur();
+}
+
+function onMetaChange() {
+  if (isFormLocked()) return;
+  S.specStd = $("specStdInp").value;
+  S.serialHead = $("serHeadInp").value;
+  S.assembler = $("assemblerInp").value;
+  S.place = $("placeInp").value;
+  S.inspectDate = $("inspectDateInp").value;
+  S.temp = $("tempInp").value;
+  S.weather = $("weatherInp").value;
+  S.rev = $("revInp").value;
+  S.shipDate = $("shipDateInp").value;
+  S.invoiceNo = $("invoiceNoInp").value.toUpperCase();
+  S.lotNotes = $("lotNotesInp").value;
+  ["invoiceNoInp","shipDateInp","tempInp","weatherInp","assemblerInp","inspectDateInp","serHeadInp"].forEach(id => {
+    const el = $(id);
+    if (el) el.classList.remove("miss", "miss-pulse");
+  });
+  syncCheckGateLive();
+  saveLocalCur();
+}
+
+function onInspectorChange() {
+  if (isFormLocked()) return;
+  $("inspectorInp").classList.remove("miss", "miss-pulse");
+  S.inspector = $("inspectorInp").value;
+  syncCheckGateLive();
+  saveLocalCur();
+}
+
+function refreshSerialCells() {
+  document.querySelectorAll(".c-ser-txt").forEach(el => {
+    el.textContent = S.serialHead || "";
+  });
+}
+
+function renderMeasTable() {
+  const std = findStd(S.model);
+  const skipSet = getActiveSkipSet(S.model);
+  const tb = $("measBody");
+  const isLocked = isFormLocked();
+  const disAttr = isLocked ? " disabled" : "";
+
+  updateSkipBar(std);
+  updateMeasStdHeaders(std);
+
+  const markOpts = v => {
+    const opts = ["", "〇", "×", "-"];
+    return opts.map(o => '<option value="' + esc(o) + '"' + (String(v || "") === o ? " selected" : "") + '>' + (o || "") + '</option>').join("");
+  };
+  const skipTd = '<td class="cell-skip" title="Model này không đo — tự động điền \'-\' lên 入力データ &amp; PDF">—</td>';
+
+  let html = "";
+  for (let i = 0; i < S.rows.length; i++) {
+    const r = S.rows[i];
+    const br = String(i + 1).padStart(2, "0");
+    r.branch = br;
+    const cls = f => checkCellStatus(f, r[f], std) === "ng" ? " ng-val" : "";
+    const numCell = (f, extraCls, titleTxt) => {
+      if (skipSet.has(f)) { r[f] = "-"; return skipTd; }
+      const c = ((extraCls || "inp-m") + cls(f)).trim();
+      const tt = titleTxt ? ' title="' + esc(titleTxt) + '"' : "";
+      return '<td><input class="' + c + '" id="m_' + i + '_' + f + '" value="' + esc(r[f]) + '" inputmode="decimal"' + tt + ' oninput="uM(' + i + ',\'' + f + '\',this.value)"' + disAttr + '></td>';
+    };
+    const rawNumCell = f => {
+      if (skipSet.has(f)) { r[f] = "-"; return skipTd; }
+      return '<td><input class="inp-m" id="m_' + i + '_' + f + '" value="' + esc(r[f]) + '" inputmode="decimal" oninput="uM(' + i + ',\'' + f + '\',this.value)"' + disAttr + '></td>';
+    };
+    const selCell = f => {
+      if (skipSet.has(f)) { r[f] = "-"; return skipTd; }
+      return '<td><select class="' + cls(f).trim() + '" id="m_' + i + '_' + f + '" onchange="uM(' + i + ',\'' + f + '\',this.value)"' + disAttr + '>' + markOpts(r[f]) + '</select></td>';
+    };
+    const noteCell = () => {
+      if (skipSet.has("note")) { r.note = "-"; return skipTd; }
+      return '<td><input class="inp-note" id="m_' + i + '_note" value="' + esc(r.note) + '" placeholder="〇 / ghi chú / -" oninput="uM(' + i + ',\'note\',this.value)"' + disAttr + '></td>';
+    };
+    html += '<tr>'
+      + '<td class="c-ser"><span class="c-ser-txt">' + esc(S.serialHead || "") + '</span></td>'
+      + '<td class="c-br">' + br + '</td>'
+      + numCell("h1") + numCell("h2") + numCell("h3") + numCell("h4")
+      + numCell("par", "par-auto", "Tự tính max - min (nhập tay để ghi đè)")
+      + numCell("volt") + numCell("sec") + numCell("freq")
+      + rawNumCell("curr") + rawNumCell("accel")
+      + selCell("op") + selCell("noise") + selCell("appear")
+      + noteCell()
+      + '</tr>';
+  }
+  tb.innerHTML = html;
+  updateMeasStats();
+}
+
+function uM(idx, field, val) {
+  if (isFormLocked()) return;
+  const row = S.rows[idx];
+  if (!row) return;
+  row[field] = val;
+  const std = findStd(S.model);
+
+  // Tự tính 平行度 khi sửa chiều cao ①..④ (bỏ qua '-' và ô trống)
+  if ((field === "h1" || field === "h2" || field === "h3" || field === "h4") && !getActiveSkipSet(S.model).has("par")) {
+    row.par = calcParFromRow(row);
+    row.parManual = false;
+    const pEl = $("m_" + idx + "_par");
+    if (pEl) {
+      pEl.value = row.par;
+      pEl.classList.toggle("ng-val", checkCellStatus("par", row.par, std) === "ng");
+      if (String(row.par || "").trim()) pEl.classList.remove("miss");
+    }
+  } else if (field === "par") {
+    row.parManual = !!String(val).trim();
+  }
+
+  const el = $("m_" + idx + "_" + field);
+  if (el) {
+    el.classList.toggle("ng-val", checkCellStatus(field, val, std) === "ng");
+    el.classList.remove("miss", "miss-pulse");
+  }
+  updateMeasStats();
+  syncCheckGateLive();
+  saveLocalCur();
+}
+
+function updateMeasStats() {
+  const std = findStd(S.model);
+  const skipSet = getActiveSkipSet(S.model);
+  const checkFields = ["h1","h2","h3","h4","par","volt","sec","freq","op","noise","appear"].filter(f => !skipSet.has(f));
+  const reqKeys = REQUIRED_ROW_FIELDS.map(x => x.k).filter(k => !skipSet.has(k));
+  let filledRows = 0, ngCount = 0;
+  S.rows.forEach(r => {
+    const allFilled = reqKeys.every(k => String(r[k] === null || r[k] === undefined ? "" : r[k]).trim() !== "");
+    if (allFilled) filledRows++;
+    checkFields.forEach(f => {
+      if (checkCellStatus(f, r[f], std) === "ng") ngCount++;
+    });
+  });
+  $("statDone").textContent = "Đã nhập đủ: " + filledRows + "/" + S.rows.length + " dòng";
+  $("statDone").style.color = filledRows === S.rows.length ? "#15803d" : "#b45309";
+  const ngEl = $("statNg");
+  ngEl.textContent = "NG: " + ngCount;
+  ngEl.className = ngCount > 0 ? "stat-ng" : "stat-ok";
+
+  if (!S.verdictManual) {
+    S.verdict = ngCount > 0 ? "NG" : "OK";
+    renderVerdictBtns();
+  }
+}
+
+function fillVoltStd() {
+  if (isFormLocked()) return;
+  const skipSet = getActiveSkipSet(S.model);
+  if (skipSet.has("volt")) { alert("Model này không đo 入力電圧 (đang tự động điền '-')."); return; }
+  const std = findStd(S.model);
+  if (!std || std.vNom === null) { alert("Model hiện tại chưa có chuẩn 入力電圧 trên 検査基準."); return; }
+  S.rows.forEach(r => { r.volt = fmtNum(std.vNom); });
+  renderMeasTable(); saveLocalCur();
+}
+
+function fillMarksOk() {
+  if (isFormLocked()) return;
+  const skipSet = getActiveSkipSet(S.model);
+  S.rows.forEach(r => {
+    if (!skipSet.has("op")) r.op = "〇";
+    if (!skipSet.has("noise")) r.noise = "〇";
+    if (!skipSet.has("appear")) r.appear = "〇";
+    if (!skipSet.has("note") && !String(r.note || "").trim()) r.note = "〇";
+  });
+  renderMeasTable(); saveLocalCur();
+}
+
+function fillEmptyDash() {
+  if (isFormLocked()) return;
+  const skipSet = getActiveSkipSet(S.model);
+  const fields = ["h1","h2","h3","h4","volt","sec","freq","curr","accel","op","noise","appear","note"];
+  S.rows.forEach(r => {
+    fields.forEach(f => {
+      if (skipSet.has(f)) r[f] = "-";
+      else if (!String(r[f] || "").trim()) r[f] = "-";
+    });
+    if (skipSet.has("par")) r.par = "-";
+    else if (!r.parManual || !String(r.par || "").trim()) r.par = calcParFromRow(r);
+  });
+  renderMeasTable(); saveLocalCur();
+}
+
+function recalcAllPar() {
+  if (isFormLocked()) return;
+  const skipSet = getActiveSkipSet(S.model);
+  S.rows.forEach(r => {
+    if (skipSet.has("par")) { r.par = "-"; r.parManual = false; }
+    else { r.parManual = false; r.par = calcParFromRow(r); }
+  });
+  renderMeasTable(); saveLocalCur();
+}
+
+function setVerdict(v) {
+  if (isFormLocked()) return;
+  S.verdict = v;
+  S.verdictManual = true;
+  renderVerdictBtns();
+  saveLocalCur();
+}
+
+function renderVerdictBtns() {
+  $("btnVerdictOk").className = "vbtn" + (S.verdict === "OK" ? " ok-act" : "");
+  $("btnVerdictNg").className = "vbtn" + (S.verdict === "NG" ? " ng-act" : "");
+}
+
+function onSign(kind) {
+  if (isFormLocked()) return;
+  if (kind === "Check") {
+    S.checkName = $("sgCheck").value.toUpperCase();
+    if (S.checkName.trim() && !$("sgtCheck").value.trim()) {
+      S.checkTime = nowStampShort();
+      $("sgtCheck").value = S.checkTime;
+    }
+  } else {
+    S.approverName = $("sgAppr").value.toUpperCase();
+    if (S.approverName.trim() && !$("sgtAppr").value.trim()) {
+      S.approverTime = nowStampShort();
+      $("sgtAppr").value = S.approverTime;
+    }
+  }
+  const sEl = $("sg" + kind);
+  const tEl = $("sgt" + kind);
+  if (sEl) sEl.classList.remove("miss", "miss-pulse");
+  if (tEl && tEl.value.trim()) tEl.classList.remove("miss", "miss-pulse");
+  renderStampPreview(kind);
+  saveLocalCur();
+}
+
+function onSignTime(kind) {
+  if (isFormLocked()) return;
+  if (kind === "Check") S.checkTime = $("sgtCheck").value;
+  else S.approverTime = $("sgtAppr").value;
+  if ($("sgt" + kind)) $("sgt" + kind).classList.remove("miss", "miss-pulse");
+  renderStampPreview(kind);
+  saveLocalCur();
+}
+
+function nowSign(kind) {
+  if (isFormLocked()) return;
+  const t = nowStampShort();
+  if (kind === "Check") { S.checkTime = t; $("sgtCheck").value = t; }
+  else { S.approverTime = t; $("sgtAppr").value = t; }
+  if ($("sgt" + kind)) $("sgt" + kind).classList.remove("miss", "miss-pulse");
+  renderStampPreview(kind);
+  saveLocalCur();
+}
+
+function renderStampPreview(kind) {
+  const box = $("prev" + kind);
+  const name = kind === "Check" ? (S.checkName || "") : (S.approverName || "");
+  const time = kind === "Check" ? (S.checkTime || "") : (S.approverTime || "");
+  if (!name && !time) {
+    box.innerHTML = '<span style="font-size:11.5px;color:#94a3b8">Chưa có dấu ký</span>';
+    return;
+  }
+  const fsz = name.length <= 3 ? "12px" : (name.length <= 5 ? "10px" : "8.5px");
+  box.innerHTML = (name ? '<div class="cir-seal" style="font-size:' + fsz + '">' + esc(name) + '</div>' : '')
+    + (time ? '<div class="cir-time">' + esc(time) + '</div>' : '');
+}
+
+function statusMeta(st) {
+  if (st === "checked") return { cls: "st-checked", txt: "Chờ xác nhận (đã đổ 入力データ)" };
+  if (st === "approved") return { cls: "st-approved", txt: "Đã xác nhận & xuất hàng" };
+  return { cls: "st-draft", txt: "Bản nháp" };
+}
+
+function isFormLocked() {
+  if (!S) return false;
+  if (S.status === "approved") return !editUnlocked;
+  return !!S.locked;
+}
+
+function updateStatusUI() {
+  const title = S.model ? (S.model + (S.lotNo ? " / " + S.lotNo : "")) : S.id;
+  $("curIdLabel").textContent = "Phiếu: " + title;
+  const m = statusMeta(S.status);
+  const pill = $("curStatusPill");
+  pill.className = "st-pill " + m.cls;
+  pill.textContent = m.txt;
+
+  const isLocked = isFormLocked();
+  const lpill = $("lockStatusPill");
+  if (lpill) {
+    lpill.className = "lock-pill " + (isLocked ? "lk-on" : "lk-off");
+    lpill.textContent = isLocked ? "🔒 Đang khóa (Chỉ xem)" : "🔓 Đang mở";
+  }
+
+  const btnLock = $("btnToggleLock");
+  if (btnLock) {
+    if (isLocked) {
+      btnLock.className = "btn btn-warn";
+      btnLock.textContent = "🔓 Mở khóa sửa";
+    } else {
+      btnLock.className = "btn btn-lock";
+      btnLock.textContent = S.status === "approved" ? "🔒 Khóa lại" : "🔒 Khóa phiếu";
+    }
+  }
+
+  const btnDel = $("btnDelDraft");
+  if (btnDel) {
+    btnDel.style.display = (S.status === "draft" && !isLocked) ? "inline-flex" : "none";
+  }
+
+  const lockIds = [
+    "modelInp","specStdInp","lotNoInp","chkManualHead","serHeadInp","lotSizeInp",
+    "assemblerInp","placeInp","inspectorInp","inspectDateInp","tempInp","weatherInp",
+    "revInp","shipDateInp","invoiceNoInp","lotNotesInp","sgCheck","sgtCheck","sgAppr","sgtAppr"
+  ];
+  lockIds.forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    if (id === "serHeadInp") el.readOnly = isLocked || !S.manualHead;
+    else if (el.type === "checkbox") el.disabled = isLocked;
+    else el.disabled = isLocked;
+  });
+  ["btnVerdictOk","btnVerdictNg","btnFillVolt","btnFillOk","btnFillDash","btnRecalcPar"].forEach(id => {
+    if ($(id)) $(id).disabled = isLocked;
+  });
+  $("btnSaveDraft").disabled = isLocked || S.status !== "draft";
+  $("btnSaveDraft").style.display = S.status === "draft" ? "inline-flex" : "none";
+  $("btnSubmitCheck").disabled = isLocked;
+  $("btnSubmitAppr").disabled = isLocked;
+  $("btnSubmitAppr").textContent = S.status === "approved"
+    ? "✅ Lưu sửa, Cập nhật & Gửi lại PDF"
+    : "✅ 2. Xác nhận, Cập nhật & Gửi PDF";
+
+  const canPrintPdf = S.status === "checked" || S.status === "approved";
+  $("btnTopPrn").disabled = !canPrintPdf;
+  $("btnTopPdf").disabled = !canPrintPdf;
+  if ($("mPrn")) $("mPrn").disabled = !canPrintPdf;
+  if ($("mPdf")) $("mPdf").disabled = !canPrintPdf;
+  if ($("pModalWarn")) $("pModalWarn").style.display = canPrintPdf ? "none" : "block";
+  if ($("chkOverrideSkip")) $("chkOverrideSkip").disabled = isLocked;
+  updateCheckGateUI();
+}
+
+function updateCheckGateUI() {
+  const isLocked = isFormLocked();
+  const gatePassed = !!(S.inspectCompleted || S.status === "checked" || S.status === "approved");
+  const canSignCheck = !isLocked && gatePassed;
+
+  const btnGate = $("btnCompleteInspect");
+  const box = $("checkGateBox");
+  const msg = $("checkGateMsg");
+  const wrap = $("signCheckFields");
+
+  if (btnGate) {
+    btnGate.disabled = isLocked;
+    if (gatePassed) {
+      btnGate.className = "btn btn-gate-ok btn-lg";
+      btnGate.textContent = "✅ ĐÃ HOÀN THÀNH KIỂM TRA（検査完了・OK）";
+    } else {
+      btnGate.className = "btn btn-gate btn-lg";
+      btnGate.textContent = "✔ HOÀN THÀNH KIỂM TRA（検査完了）";
+    }
+  }
+  if (box && msg) {
+    if (gatePassed) {
+      box.className = "gate-box ok";
+      msg.textContent = "Đã đủ dữ liệu bắt buộc — mời người kiểm tra ký tên 確認 bên dưới.";
+    } else if (!box.classList.contains("err")) {
+      box.className = "gate-box";
+      msg.textContent = "Bấm nút trên để rà soát đủ thông tin trước khi ký tên 確認.";
+    }
+  }
+  if (wrap) wrap.classList.toggle("locked-pre", !canSignCheck && !isLocked);
+  if ($("sgCheck")) {
+    $("sgCheck").disabled = !canSignCheck;
+    $("sgCheck").placeholder = (!canSignCheck && !isLocked) ? "Bấm 検査完了 ở trên để mở khóa..." : "VD: VÂN";
+  }
+  if ($("sgtCheck")) $("sgtCheck").disabled = !canSignCheck;
+  if ($("btnNowCheck")) $("btnNowCheck").disabled = !canSignCheck;
+}
+
+async function toggleLockForm() {
+  if (isFormLocked()) {
+    const msg = S.status === "approved"
+      ? "Mở khóa chỉnh sửa phiếu ĐÃ XÁC NHẬN? Sau khi sửa xong, bấm 'Lưu sửa, Cập nhật & Gửi lại PDF' để cập nhật đúng dòng cũ trên 入力データ (không nhân đôi)."
+      : (S.status === "checked"
+        ? "Mở khóa chỉnh sửa phiếu Chờ xác nhận? Nếu sửa số đo, nhớ bấm lại bước 1 để cập nhật 入力データ."
+        : "Mở khóa bản nháp này để tiếp tục nhập liệu?");
+    if (!confirm(msg)) return;
+    editUnlocked = true;
+    S.locked = false;
+    saveLocalCur();
+    updateStatusUI();
+    renderMeasTable();
+    setBanner("a-wait", "🔓 Đã mở khóa chỉnh sửa phiếu. Lưu ý: nếu giữ nguyên <b>LOT NO / Mã đầu Serial</b>, hệ thống sẽ cập nhật đúng dòng cũ trong <code>入力データ</code>.");
+  } else {
+    syncHeaderFromDom();
+    S.locked = true;
+    editUnlocked = false;
+    const savedInList = records.some(x => String(x.id) === String(S.id));
+    if (S.status === "approved") {
+      saveLocalCur();
+      updateStatusUI();
+      renderMeasTable();
+      setBanner("a-info", "🔒 Đã khóa lại phiếu <b>" + esc(S.model + " / " + S.lotNo) + "</b> (chỉ xem / in / tải PDF).");
+    } else if (appCfg.apiUrl && (S.status === "checked" || savedInList)) {
+      showLoader("🔒 Đang lưu trạng thái khóa phiếu...");
+      try {
+        const res = await apiPost({ action: "save_draft", record: S });
+        if (!res || !res.ok) throw new Error((res && res.error) || "Lỗi lưu trạng thái khóa");
+        if (res.updatedAt) S.updatedAt = res.updatedAt;
+        upsertLocalRec(S);
+        saveLocalCur();
+        updateStatusUI();
+        renderMeasTable();
+        setBanner("a-info", "🔒 Đã khóa phiếu để tránh sửa nhầm (đã đồng bộ trạng thái khóa lên Google Sheets).");
+      } catch (err) {
+        saveLocalCur();
+        updateStatusUI();
+        renderMeasTable();
+        setBanner("a-err", "🔒 Đã khóa trên máy nhưng lỗi đồng bộ trạng thái lên Cloud: " + esc(err.message));
+      } finally {
+        hideLoader();
+      }
+    } else {
+      saveLocalCur();
+      updateStatusUI();
+      renderMeasTable();
+      setBanner("a-info", "🔒 Đã khóa tạm phiếu trên máy để tránh chạm nhầm. Bấm <b>🔓 Mở khóa sửa</b> khi cần chỉnh tiếp.");
+    }
+  }
+}
+
+function unlockForEdit() {
+  if (isFormLocked()) toggleLockForm();
+}
+
+// ==================== VALIDATION & SUBMIT ====================
+function clearMiss() {
+  document.querySelectorAll(".miss").forEach(e => e.classList.remove("miss"));
+  document.querySelectorAll(".miss-pulse").forEach(e => e.classList.remove("miss-pulse"));
+}
+
+function reqEl(id, lbl, errs, first) {
+  const el = $(id);
+  if (!el || !String(el.value || "").trim()) {
+    errs.push(lbl);
+    if (el) { el.classList.add("miss"); if (!first.el) first.el = el; }
+  }
+}
+
+function isPreSignCompleteSilently() {
+  if (!S) return false;
+  if (!String(($("modelInp") && $("modelInp").value) || "").trim()) return false;
+  if (!String(($("lotNoInp") && $("lotNoInp").value) || "").trim()) return false;
+  const lotRaw = String(($("lotSizeInp") && $("lotSizeInp").value) || "").trim();
+  const lotNum = Number(lotRaw);
+  if (!lotRaw || !/^\d+$/.test(lotRaw) || lotNum < 1 || lotNum > 50 || S.rows.length !== lotNum) return false;
+  if (!String(($("assemblerInp") && $("assemblerInp").value) || "").trim()) return false;
+  if (!String(($("inspectorInp") && $("inspectorInp").value) || "").trim()) return false;
+  if (!String(($("inspectDateInp") && $("inspectDateInp").value) || "").trim()) return false;
+  const tempRaw = String(($("tempInp") && $("tempInp").value) || "").trim();
+  if (!tempRaw || toNum(tempRaw) === null) return false;
+  if (!String(($("weatherInp") && $("weatherInp").value) || "").trim()) return false;
+  if (!String(S.serialHead || "").trim()) return false;
+  const skipSet = getActiveSkipSet(S.model);
+  for (let i = 0; i < S.rows.length; i++) {
+    const r = S.rows[i];
+    for (let j = 0; j < REQUIRED_ROW_FIELDS.length; j++) {
+      const k = REQUIRED_ROW_FIELDS[j].k;
+      if (skipSet.has(k)) continue;
+      if (k === "par" && !r.parManual && !String(r.par || "").trim() && calcParFromRow(r)) continue;
+      const val = String(r[k] === null || r[k] === undefined ? "" : r[k]).trim();
+      if (!val) return false;
+    }
+  }
+  return true;
+}
+
+function syncCheckGateLive() {
+  if (!S || S.status !== "draft") return;
+  if (S.inspectCompleted && !isPreSignCompleteSilently()) {
+    S.inspectCompleted = false;
+    const box = $("checkGateBox");
+    const msg = $("checkGateMsg");
+    if (box && msg) {
+      box.className = "gate-box";
+      msg.textContent = "Dữ liệu vừa thay đổi / còn ô trống — bấm lại 検査完了 để kiểm tra.";
+    }
+    updateCheckGateUI();
+  }
+}
+
+function validatePreSign(errs, first) {
+  reqEl("modelInp", "型式 Loại hình (O4)", errs, first);
+  reqEl("lotNoInp", "LOT NO (F5)", errs, first);
+  const lotEl = $("lotSizeInp");
+  const lotRaw = String((lotEl && lotEl.value) || "").trim();
+  const lotNum = Number(lotRaw);
+  if (!lotRaw || !/^\d+$/.test(lotRaw) || lotNum < 1 || lotNum > 50) {
+    errs.push("Số lô (F8) phải là số nguyên từ 1 đến 50");
+    if (lotEl) { lotEl.classList.add("miss"); if (!first.el) first.el = lotEl; }
+  } else if (S.rows.length !== lotNum) {
+    errs.push("Số dòng bảng đo (" + S.rows.length + ") chưa khớp Số lô (" + lotNum + ")");
+    if (lotEl) { lotEl.classList.add("miss"); if (!first.el) first.el = lotEl; }
+  }
+  reqEl("assemblerInp", "組立者 Người lắp ráp (Q5)", errs, first);
+  reqEl("inspectorInp", "検査者名 Người kiểm (Q7)", errs, first);
+  reqEl("inspectDateInp", "検査日 Ngày kiểm tra (Q8)", errs, first);
+  const tempEl = $("tempInp");
+  const tempRaw = String((tempEl && tempEl.value) || "").trim();
+  if (!tempRaw || toNum(tempRaw) === null) {
+    errs.push("温度 Nhiệt độ ℃ (S9) (nhập số hợp lệ)");
+    if (tempEl) { tempEl.classList.add("miss"); if (!first.el) first.el = tempEl; }
+  }
+  reqEl("weatherInp", "天気 Thời tiết (V9)", errs, first);
+  if (!S.serialHead || !S.serialHead.trim()) {
+    errs.push("Thiếu mã đầu Serial (Cột A)");
+    const shEl = $("serHeadInp");
+    if (shEl) { shEl.classList.add("miss"); if (!first.el) first.el = shEl; }
+  }
+  // Bắt buộc đủ toàn bộ các chỉ tiêu cần đo + 備考; các ô bị khóa theo 検査基準!AA tự điền '-'
+  const skipSet = getActiveSkipSet(S.model);
+  S.rows.forEach((r, i) => {
+    skipSet.forEach(k => { r[k] = "-"; });
+    if (!skipSet.has("par") && !r.parManual && !String(r.par || "").trim()) {
+      const autoPar = calcParFromRow(r);
+      if (autoPar) {
+        r.par = autoPar;
+        const pEl = $("m_" + i + "_par");
+        if (pEl) pEl.value = autoPar;
+      }
+    }
+    const missingCols = [];
+    REQUIRED_ROW_FIELDS.forEach(f => {
+      if (skipSet.has(f.k)) return;
+      const val = String(r[f.k] === null || r[f.k] === undefined ? "" : r[f.k]).trim();
+      if (!val) {
+        missingCols.push(f.label);
+        const e = $("m_" + i + "_" + f.k);
+        if (e) { e.classList.add("miss"); if (!first.el) first.el = e; }
+      }
+    });
+    if (missingCols.length > 0) {
+      const preview = missingCols.length <= 5
+        ? missingCols.join(", ")
+        : (missingCols.slice(0, 5).join(", ") + " ... (+" + (missingCols.length - 5) + " ô)");
+      errs.push("Dòng " + r.branch + ": Thiếu " + preview);
+    }
+  });
+}
+
+function validateChecked(errs, first) {
+  validatePreSign(errs, first);
+  if (errs.length > 0) {
+    S.inspectCompleted = false;
+    updateCheckGateUI();
+    return;
+  }
+  S.inspectCompleted = true;
+  updateCheckGateUI();
+  reqEl("sgCheck", "Tên người ký 確認 Kiểm tra", errs, first);
+  reqEl("sgtCheck", "Thời gian ký 確認 Kiểm tra", errs, first);
+}
+
+function validateApprove(errs, first) {
+  validateChecked(errs, first);
+  reqEl("shipDateInp", "Ngày xuất hàng (O2)", errs, first);
+  reqEl("invoiceNoInp", "INVOICE NO (O3)", errs, first);
+  reqEl("sgAppr", "Tên người ký 承認 Xác nhận", errs, first);
+  reqEl("sgtAppr", "Thời gian ký 承認 Xác nhận", errs, first);
+}
+
+function completeInspectionGate() {
+  if (isFormLocked()) return false;
+  syncHeaderFromDom();
+  clearMiss();
+  const errs = [], first = { el: null };
+  validatePreSign(errs, first);
+  const box = $("checkGateBox");
+  const msg = $("checkGateMsg");
+  if (errs.length > 0) {
+    S.inspectCompleted = false;
+    if (box && msg) {
+      box.className = "gate-box err";
+      msg.textContent = "❌ Còn thiếu " + errs.length + " mục — đã quay về & khoanh đỏ ô thiếu.";
+    }
+    updateCheckGateUI();
+    saveLocalCur();
+    showErrs("Chưa hoàn thành kiểm tra（検査未完了）— còn thiếu", errs, first.el);
+    return false;
+  }
+  S.inspectCompleted = true;
+  if (box && msg) {
+    box.className = "gate-box ok";
+    msg.textContent = "Đã đủ dữ liệu bắt buộc — mời người kiểm tra ký tên 確認 bên dưới.";
+  }
+  updateCheckGateUI();
+  saveLocalCur();
+  setBanner("a-ok", "<strong>Hoàn thành kiểm tra（検査完了）!</strong> Toàn bộ thông tin &amp; số đo đã đầy đủ. Mời người kiểm tra ký tên <b>確認</b> bên dưới rồi bấm <b>1. Xác nhận ký &amp; Đổ vào 入力データ</b>.");
+  const sg = $("sgCheck");
+  if (sg && !sg.disabled) {
+    sg.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => { try { sg.focus({ preventScroll: true }); } catch (e) {} }, 250);
+  }
+  return true;
+}
+
+function showErrs(title, errs, el) {
+  setBanner("a-err", "<strong>" + title + " (" + errs.length + " mục):</strong><ul style='margin:5px 0 0 18px;padding:0'>"
+    + errs.slice(0, 7).map(x => "<li>" + esc(x) + "</li>").join("")
+    + (errs.length > 7 ? "<li>...và " + (errs.length - 7) + " mục khác (đã khoanh đỏ).</li>" : "") + "</ul>");
+  if (el) {
+    el.classList.add("miss-pulse");
+    el.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 280);
+    setTimeout(() => { el.classList.remove("miss-pulse"); }, 2500);
+  }
+}
+
+function syncHeaderFromDom() {
+  S.model = $("modelInp").value.trim();
+  S.lotNo = $("lotNoInp").value.trim().toUpperCase();
+  S.serialHead = $("serHeadInp").value.trim() || computeSerialHead(S.model, S.lotNo);
+  S.specStd = $("specStdInp").value.trim() || "SIR-3070";
+  S.assembler = $("assemblerInp").value.trim();
+  S.place = $("placeInp").value.trim() || "SANKI VIET NAM";
+  S.inspector = $("inspectorInp").value.trim();
+  S.inspectDate = $("inspectDateInp").value;
+  S.temp = $("tempInp").value.trim();
+  S.weather = $("weatherInp").value.trim();
+  S.rev = $("revInp").value.trim();
+  S.shipDate = $("shipDateInp").value;
+  S.invoiceNo = $("invoiceNoInp").value.trim().toUpperCase();
+  S.lotNotes = $("lotNotesInp").value;
+  S.checkName = $("sgCheck").value.trim().toUpperCase();
+  S.checkTime = $("sgtCheck").value.trim();
+  S.approverName = $("sgAppr").value.trim().toUpperCase();
+  S.approverTime = $("sgtAppr").value.trim();
+}
+
+async function submitDraft() {
+  if (isFormLocked()) return;
+  if (S.status !== "draft") { alert("Phiếu đã đổ vào 入力データ nên không lưu ngược về Bản nháp."); return; }
+  syncHeaderFromDom();
+  S.updatedAt = nowStampShort();
+  upsertLocalRec(S);
+  saveLocalCur();
+  updateStatusUI();
+  if (!appCfg.apiUrl) {
+    setBanner("a-wait", "Đã lưu bản nháp trên máy (chưa gắn link /exec nên chưa đồng bộ Cloud và chưa đổ vào <code>入力データ</code>).");
+    return;
+  }
+  showLoader("💾 Đang lưu bản nháp lên Phieu_Q023_ChoDuyet...");
+  try {
+    const res = await apiPost({ action: "save_draft", record: S });
+    if (!res || !res.ok) throw new Error((res && res.error) || "Lưu nháp lỗi");
+    if (res.updatedAt) S.updatedAt = res.updatedAt;
+    upsertLocalRec(S); saveLocalCur();
+    setBanner("a-ok", "Đã lưu bản nháp lên tab <code>Phieu_Q023_ChoDuyet</code> (chưa đổ vào <code>入力データ</code>).");
+  } catch (err) {
+    setBanner("a-err", "Đã lưu nháp trên máy, nhưng lỗi Cloud: " + esc(err.message));
+  } finally {
+    hideLoader();
+  }
+}
+
+async function submitChecked() {
+  if (isFormLocked()) return;
+  syncHeaderFromDom(); clearMiss();
+  const errs = [], first = { el: null };
+  validateChecked(errs, first);
+  if (errs.length) {
+    const box = $("checkGateBox"), msg = $("checkGateMsg");
+    if (!S.inspectCompleted && box && msg) {
+      box.className = "gate-box err";
+      msg.textContent = "❌ Còn thiếu " + errs.length + " mục — đã quay về & khoanh đỏ ô thiếu.";
+    }
+    return showErrs("Chưa thể lưu & đổ vào 入力データ — còn thiếu", errs, first.el);
+  }
+
+  if (!appCfg.apiUrl) {
+    if (S.status !== "approved") S.status = "checked";
+    S.locked = true;
+    editUnlocked = false;
+    upsertLocalRec(S); saveLocalCur(); updateStatusUI(); renderMeasTable();
+    setBanner("a-wait", "🔒 Đã lưu trên máy &amp; <b>TỰ ĐỘNG KHÓA phiếu</b> (trạng thái <b>Chờ xác nhận</b>). Khi cần điền Ngày xuất hàng, INVOICE NO &amp; ký 承認, bấm <b>🔓 Mở khóa sửa</b>. (Gắn link /exec để đổ vào <code>入力データ</code>.)");
+    return;
+  }
+  const prevStatus = S.status;
+  const payloadRec = JSON.parse(JSON.stringify(S));
+  payloadRec.activeSkipFields = Array.from(getActiveSkipSet(S.model));
+  if (payloadRec.status !== "approved") payloadRec.status = "checked";
+  payloadRec.locked = true;
+  showLoader("⏳ Đang đổ " + S.rows.length + " dòng vào 入力データ & khóa phiếu chờ xác nhận...");
+  try {
+    const res = await apiPost({ action: "save_checked", record: payloadRec });
+    if (!res || !res.ok) throw new Error((res && res.error) || "Lỗi ghi Google Sheets");
+    if (prevStatus !== "approved") S.status = "checked";
+    S.locked = true;
+    editUnlocked = false;
+    if (res.updatedAt) S.updatedAt = res.updatedAt;
+    upsertLocalRec(S); saveLocalCur(); updateStatusUI(); renderMeasTable();
+    const info = res.inputSync || {};
+    setBanner("a-ok", "<strong>🔒 Hoàn thành kiểm tra &amp; TỰ ĐỘNG KHÓA phiếu!</strong> Đã đổ vào <code>入力データ</code> (<b>thêm mới " + (info.inserted || 0) + "</b>, <b>cập nhật " + (info.updated || 0) + "</b> dòng). Người xác nhận bấm <b>🔓 Mở khóa sửa</b> ở thanh trạng thái để điền <b>Ngày xuất hàng, INVOICE NO</b> &amp; ký <b>承認</b>.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) {
+    setBanner("a-err", "Lỗi đồng bộ Google Sheets: " + esc(err.message) + " (phiếu chưa bị khóa).");
+  } finally {
+    hideLoader();
+  }
+}
+
+async function submitApprove() {
+  if (isFormLocked()) return;
+  syncHeaderFromDom(); clearMiss();
+  const errs = [], first = { el: null };
+  validateApprove(errs, first);
+  if (errs.length) return showErrs("Chưa thể xác nhận & xuất PDF — còn thiếu", errs, first.el);
+
+  if (!appCfg.apiUrl) {
+    S.status = "approved";
+    S.locked = true;
+    editUnlocked = false;
+    upsertLocalRec(S); saveLocalCur(); updateStatusUI(); renderMeasTable();
+    setBanner("a-wait", "Phiếu đã xác nhận trên máy, nhưng chưa gắn link /exec. Bấm <b>📄 Xuất PDF</b> để tải file PDF về máy.");
+    return;
+  }
+
+  const payloadRec = JSON.parse(JSON.stringify(S));
+  payloadRec.activeSkipFields = Array.from(getActiveSkipSet(S.model));
+  payloadRec.status = "approved";
+  payloadRec.locked = true;
+  showLoader("⏳ Đang cập nhật Ngày xuất hàng & INVOICE NO vào 入力データ...");
+  try {
+    const res = await apiPost({ action: "approve", record: payloadRec });
+    if (!res || !res.ok) throw new Error((res && res.error) || "Cập nhật lỗi");
+    S.status = "approved";
+    S.locked = true;
+    editUnlocked = false;
+    if (res.updatedAt) S.updatedAt = res.updatedAt;
+    upsertLocalRec(S); saveLocalCur(); updateStatusUI(); renderMeasTable();
+    const info = res.inputSync || {};
+    setBanner("a-ok", "Đã cập nhật <code>入力データ</code> (thêm " + (info.inserted || 0) + ", cập nhật " + (info.updated || 0) + " dòng). Đang tạo PDF &amp; gửi email...");
+  } catch (err) {
+    setBanner("a-err", "Lỗi cập nhật 入力データ: " + esc(err.message));
+    hideLoader();
+    return;
+  }
+  hideLoader();
+  await exportAndEmailPdf(true);
+}
+
+// ==================== RECORDS MODAL ====================
+function openRecords() {
+  renderRecTable();
+  $("recModal").classList.add("open");
+  if (appCfg.apiUrl) syncFromCloud(false);
+}
+
+function switchRecTab(mode) {
+  recView = mode === "trash" ? "trash" : "active";
+  if ($("tabRecActive")) $("tabRecActive").classList.toggle("act", recView === "active");
+  if ($("tabRecTrash")) $("tabRecTrash").classList.toggle("act", recView === "trash");
+  if ($("trashNoteQ023")) $("trashNoteQ023").style.display = recView === "trash" ? "block" : "none";
+  renderRecTable();
+}
+
+function renderRecTable() {
+  const q = ($("recSearch").value || "").trim().toLowerCase();
+  const flt = $("recFilter").value;
+  const tb = $("recTbody");
+  if ($("recActiveCnt")) $("recActiveCnt").textContent = records.length;
+  if ($("recTrashCnt")) $("recTrashCnt").textContent = trashRecords.length;
+  if ($("recCnt")) $("recCnt").textContent = records.length;
+  const srcList = recView === "trash" ? trashRecords : records;
+  const list = srcList.filter(r => {
+    if (flt !== "all" && (r.status || "draft") !== flt) return false;
+    if (!q) return true;
+    const hay = [r.model, r.lotNo, r.serialHead, r.invoiceNo, r.inspector, r.assembler, r.approverName, r.id].join(" ").toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px">' + (recView === "trash" ? "Thùng rác đang trống." : "Chưa có phiếu Q023 nào phù hợp.") + '</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(r => {
+    const m = statusMeta(r.status);
+    const isCur = recView === "active" && String(r.id) === String(S.id);
+    const isLk = (r.locked === true) || r.status === "approved" || (r.status === "checked" && typeof r.locked !== "boolean");
+    const actBtns = recView === "trash"
+      ? ('<button type="button" class="btn-sm bsm-rst" onclick="restoreRec(\'' + esc(r.id) + '\')">♻ Khôi phục</button>'
+        + ' <button type="button" class="btn-sm bsm-del" onclick="deleteForeverRec(\'' + esc(r.id) + '\')">Xóa vĩnh viễn</button>')
+      : ('<button type="button" class="btn-sm" onclick="loadRecById(\'' + esc(r.id) + '\')">Mở</button>'
+        + ' <button type="button" class="btn-sm bsm-del" onclick="trashRec(\'' + esc(r.id) + '\')">🗑 Xóa</button>');
+    const timeCol = recView === "trash" ? ('<span style="color:#b91c1c;font-weight:700">Xóa: ' + esc(r.deletedAt || "-") + '</span>') : esc(r.updatedAt || "-");
+    return '<tr class="' + (isCur ? "cur-row" : "") + '">'
+      + '<td><b>' + esc(r.model || "(Chưa chọn)") + '</b><div style="font-size:11px;color:#475569">' + esc(r.lotNo || r.id) + '</div></td>'
+      + '<td>' + (r.lotSize || 0) + ' pcs</td>'
+      + '<td><span class="st-pill ' + m.cls + '">' + m.txt + '</span>' + (isLk ? ' <span title="Đang khóa chống sửa nhầm">🔒</span>' : '') + '</td>'
+      + '<td style="font-size:11.5px">' + esc(fmtDateDMY(r.inspectDate) || "-") + '<br>' + esc((r.assembler || "-") + " / " + (r.inspector || "-")) + '</td>'
+      + '<td style="font-size:11.5px">' + esc(fmtDateDMY(r.shipDate) || "-") + '<br><b>' + esc(r.invoiceNo || "-") + '</b></td>'
+      + '<td style="font-size:11px;color:#15803d">' + esc(r.pdfStatus || "-") + '</td>'
+      + '<td style="font-size:11px">' + timeCol + '</td>'
+      + '<td style="white-space:nowrap">' + actBtns + '</td>'
+      + '</tr>';
+  }).join("");
+}
+
+function loadRecById(id) {
+  const f = records.find(x => String(x.id) === String(id));
+  if (!f) return;
+  S = normalizeRecord(JSON.parse(JSON.stringify(f)));
+  if (S.status === "approved") S.locked = true;
+  const recSkip = getModelSkipList(S.model);
+  if (recSkip.length && !S.overrideSkip && hasRealDataInSkipCols(S, recSkip)) {
+    S.overrideSkip = true;
+  }
+  editUnlocked = false;
+  saveLocalCur();
+  syncToDOM();
+  closeModal("recModal");
+  setBanner("a-info", "Đang mở phiếu <b>" + esc(S.model + " / " + S.lotNo) + "</b> — Trạng thái: <b>" + statusMeta(S.status).txt + "</b>" + (isFormLocked() ? " · 🔒 Đang khóa" : "") + ".");
+}
+
+async function trashRec(id) {
+  const targetId = String(id || "").trim();
+  if (!targetId) return;
+  const found = records.find(x => String(x.id) === targetId);
+  const isCur = String(S.id) === targetId;
+  const item = found ? JSON.parse(JSON.stringify(found)) : (isCur ? JSON.parse(JSON.stringify(S)) : null);
+  if (!item) return;
+  const label = (item.model || "(Chưa chọn)") + (item.lotNo ? " / " + item.lotNo : "") + " (" + item.id + ")";
+  if (!confirm("Bạn có chắc chắn muốn xóa không ?\n\nPhiếu: " + label + "\n(Phiếu sẽ được chuyển vào Thùng rác và có thể khôi phục lại. Dữ liệu trong 入力データ không bị xóa.)")) return;
+
+  let deletedAt = nowStampShort();
+  if (appCfg.apiUrl && found) {
+    showLoader("🗑 Đang chuyển phiếu vào Thùng rác...");
+    try {
+      const res = await apiPost({ action: "trash_record", id: targetId });
+      if (!res || (!res.ok && !res.notFound)) {
+        throw new Error((res && res.error) || "Lỗi chuyển vào Thùng rác");
+      }
+      if (res.deletedAt) deletedAt = res.deletedAt;
+    } catch (err) {
+      hideLoader();
+      alert("Không thể xóa phiếu trên Google Sheets: " + err.message);
+      return;
+    } finally {
+      hideLoader();
+    }
+  }
+
+  item.deleted = true;
+  item.deletedAt = deletedAt;
+  records = records.filter(x => String(x.id) !== targetId);
+  trashRecords = [normalizeRecord(item)].concat(trashRecords.filter(x => String(x.id) !== targetId));
+  try {
+    localStorage.setItem(RECS_KEY, JSON.stringify(records));
+    localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords));
+  } catch (e) {}
+  renderRecTable();
+  if (isCur) {
+    S = freshRecord();
+    editUnlocked = false;
+    saveLocalCur();
+    syncToDOM();
+    setBanner("a-wait", "🗑 Đã chuyển phiếu <b>" + esc(label) + "</b> vào <b>Thùng rác</b> (có thể khôi phục trong Kho phiếu). Đã mở phiếu mới.");
+  } else {
+    setBanner("a-ok", "🗑 Đã chuyển phiếu <b>" + esc(label) + "</b> vào <b>Thùng rác</b>.");
+  }
+}
+
+async function restoreRec(id) {
+  const targetId = String(id || "").trim();
+  const found = trashRecords.find(x => String(x.id) === targetId);
+  if (!found) return;
+  const label = (found.model || "(Chưa chọn)") + (found.lotNo ? " / " + found.lotNo : "") + " (" + found.id + ")";
+  if (!confirm("Khôi phục phiếu \"" + label + "\" từ Thùng rác về Danh sách phiếu?")) return;
+
+  let restoredItem = JSON.parse(JSON.stringify(found));
+  if (appCfg.apiUrl) {
+    showLoader("♻ Đang khôi phục phiếu từ Thùng rác...");
+    try {
+      const res = await apiPost({ action: "restore_record", id: targetId });
+      if (!res || (!res.ok && !res.notFound)) {
+        throw new Error((res && res.error) || "Lỗi khôi phục trên Google Sheets");
+      }
+      if (res.record) restoredItem = res.record;
+      else if (res.notFound) {
+        const cleanCopy = Object.assign({}, restoredItem);
+        delete cleanCopy.deleted; delete cleanCopy.deletedAt;
+        await apiPost({ action: "save_draft", record: cleanCopy });
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Không thể khôi phục phiếu: " + err.message);
+      return;
+    } finally {
+      hideLoader();
+    }
+  }
+  delete restoredItem.deleted;
+  delete restoredItem.deletedAt;
+  trashRecords = trashRecords.filter(x => String(x.id) !== targetId);
+  records = [normalizeRecord(restoredItem)].concat(records.filter(x => String(x.id) !== targetId));
+  try {
+    localStorage.setItem(RECS_KEY, JSON.stringify(records));
+    localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords));
+  } catch (e) {}
+  renderRecTable();
+  setBanner("a-ok", "♻ Đã khôi phục phiếu <b>" + esc(label) + "</b> về <b>Danh sách phiếu</b>.");
+}
+
+async function deleteForeverRec(id) {
+  const targetId = String(id || "").trim();
+  const found = trashRecords.find(x => String(x.id) === targetId);
+  if (!found) return;
+  const label = (found.model || "(Chưa chọn)") + (found.lotNo ? " / " + found.lotNo : "") + " (" + found.id + ")";
+  if (!confirm("Xóa VĨNH VIỄN phiếu \"" + label + "\" khỏi Thùng rác?\nThao tác này không thể hoàn tác! (Dữ liệu lịch sử trong 入力データ vẫn được giữ nguyên.)")) return;
+
+  if (appCfg.apiUrl) {
+    showLoader("Đang xóa vĩnh viễn trên Google Sheets...");
+    try {
+      const res = await apiPost({ action: "delete_forever", id: targetId });
+      if (!res || (!res.ok && !res.notFound)) {
+        throw new Error((res && res.error) || "Lỗi xóa vĩnh viễn");
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Không thể xóa vĩnh viễn: " + err.message);
+      return;
+    } finally {
+      hideLoader();
+    }
+  }
+  trashRecords = trashRecords.filter(x => String(x.id) !== targetId);
+  try { localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords)); } catch (e) {}
+  renderRecTable();
+}
+
+function deleteDraftRec(id) {
+  return trashRec(id);
+}
+
+function createNewRecord() {
+  if (!confirm("Tạo phiếu Q023 mới? (Phiếu đang mở vẫn an toàn nếu bạn đã bấm Lưu / Hoàn thành kiểm tra).")) return;
+  S = freshRecord();
+  editUnlocked = false;
+  saveLocalCur();
+  syncToDOM();
+  setBanner("a-info", "Đã tạo phiếu mới. Hãy chọn <b>型式 Loại hình</b> để tự động lấy tiêu chuẩn từ <code>検査基準</code>.");
+}
+
+// ==================== BUILD OFFICIAL A4 LANDSCAPE PRINT / PDF (様式-Q023 改2 — TRẮNG ĐEN, KHÔNG TÔ MÀU NỀN) ====================
+function buildAllPagesHtml() {
+  const std = findStd(S.model);
+  const totalPcs = Math.max(1, S.rows.length);
+  const totalPages = Math.ceil(totalPcs / ROWS_PER_PAGE);
+  let out = "";
+  for (let p = 0; p < totalPages; p++) {
+    out += buildSinglePageHtml(p, totalPages, std);
+  }
+  return out;
+}
+
+function buildSinglePageHtml(pageIdx, totalPages, std) {
+  const start = pageIdx * ROWS_PER_PAGE;
+  const pageLabel = "P" + (pageIdx + 1) + "/" + totalPages;
+
+  const hNomTxt = std && std.hNom !== null ? fmtNum(std.hNom) : "";
+  const hPlusTxt = std && std.hPlus !== null ? fmtSignedTol(std.hPlus) : "";
+  const hMinusTxt = std && std.hMinus !== null ? fmtSignedTol(std.hMinus) : "";
+  const parTxt = std && std.parMax !== null ? fmtNum(std.parMax) : "";
+  const vNomTxt = std && std.vNom !== null ? fmtNum(std.vNom) : "";
+  const vPlusTxt = std && std.vPlus !== null ? fmtSignedTol(std.vPlus) : "";
+  const vMinusTxt = std && std.vMinus !== null ? fmtSignedTol(std.vMinus) : "";
+  const secTxt = std && std.secMax !== null ? fmtNum(std.secMax) : "";
+  const fMinTxt = std && std.fMin !== null ? fmtNum(std.fMin) : "";
+  const fMaxTxt = std && std.fMax !== null ? fmtNum(std.fMax) : "";
+
+  const serLen = (S.serialHead || "").length;
+  const serFont = serLen > 22
+    ? ' style="font-size:7.1pt;letter-spacing:-0.3px"'
+    : (serLen > 18 ? ' style="font-size:8.0pt;letter-spacing:-0.25px"' : "");
+
+  const skipSet = getActiveSkipSet(S.model);
+  let dataRows = "";
+  for (let k = 0; k < ROWS_PER_PAGE; k++) {
+    const rIdx = start + k;
+    const r = S.rows[rIdx];
+    if (!r) {
+      dataRows += '<tr class="q023-data-row">'
+        + '<td class="ser-hd">&nbsp;</td><td class="br-no"></td>'
+        + '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="note-cell"></td>'
+        + '</tr>';
+      continue;
+    }
+    const cell = (field, extraCls) => {
+      const val = skipSet.has(field) ? "-" : r[field];
+      const ng = !skipSet.has(field) && checkCellStatus(field, val, std) === "ng";
+      const cls = ((extraCls || "") + (ng ? " ng-prt" : "")).trim();
+      return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(val || "") + '</td>';
+    };
+    const currVal = skipSet.has("curr") ? "-" : (r.curr || "");
+    const accelVal = skipSet.has("accel") ? "-" : (r.accel || "");
+    const noteVal = skipSet.has("note") ? "-" : (r.note || "");
+    const noteStyle = noteVal.length > 10 ? ' style="font-size:7.4pt"' : "";
+    const serHeadSafe = esc(S.serialHead || "");
+    dataRows += '<tr class="q023-data-row">'
+      + '<td class="ser-hd"' + serFont + '>' + serHeadSafe + '</td>'
+      + '<td class="br-no">' + esc(r.branch) + '</td>'
+      + cell("h1") + cell("h2") + cell("h3") + cell("h4")
+      + cell("par") + cell("volt") + cell("sec") + cell("freq")
+      + '<td>' + esc(currVal) + '</td>'
+      + '<td>' + esc(accelVal) + '</td>'
+      + cell("op", "mark-cell") + cell("noise", "mark-cell") + cell("appear", "mark-cell")
+      + '<td class="note-cell"' + noteStyle + '>' + esc(noteVal) + '</td>'
+      + '</tr>';
+  }
+
+  const apprCir = S.approverName
+    ? '<div class="q023-stamp" style="font-size:' + (S.approverName.length <= 3 ? '8.4pt' : (S.approverName.length <= 5 ? '7.2pt' : '5.9pt')) + '">' + esc(S.approverName) + '</div>'
+    : "";
+  const chkCir = S.checkName
+    ? '<div class="q023-stamp" style="font-size:' + (S.checkName.length <= 3 ? '8.4pt' : (S.checkName.length <= 5 ? '7.2pt' : '5.9pt')) + '">' + esc(S.checkName) + '</div>'
+    : "";
+
+  const vOkCls = S.verdict === "OK" ? "q023-vmark sel" : "q023-vmark";
+  const vNgCls = S.verdict === "NG" ? "q023-vmark sel" : "q023-vmark";
+  const tempDisplay = (S.temp !== "" && S.temp !== null && S.temp !== undefined) ? esc(S.temp) : "&nbsp;&nbsp;&nbsp;&nbsp;";
+  const prodFont = (S.productName || "").length > 17 ? ' style="font-size:10.8pt"' : "";
+  const modelFont = (S.model || "").length > 19 ? ' style="font-size:11.8pt"' : "";
+  const dwgFont = (S.drawingNo || "").length > 19 ? ' style="font-size:9.3pt"' : ((S.drawingNo || "").length > 16 ? ' style="font-size:10.0pt"' : "");
+  const weatherStyle = (S.weather || "").length > 11 ? ' style="font-size:7.6pt"' : "";
+  const assemStyle = (S.assembler || "").length > 20 ? ' style="font-size:9.2pt"' : "";
+  const inspStyle = (S.inspector || "").length > 20 ? ' style="font-size:9.2pt"' : "";
+
+  return '<div class="q023-page">'
+    + '<div>'
+    + '<div class="q023-formcode">様式-Q023 改2</div>'
+    // TABLE 1: HEADER & META (16 cols matching exact widths of data table = 100.0%)
+    + '<table class="q023-tbl">'
+    + '<colgroup>'
+    + '<col style="width:15.8%"><col style="width:3.1%">'
+    + '<col style="width:5.7%"><col style="width:5.7%"><col style="width:5.7%"><col style="width:5.7%">'
+    + '<col style="width:5.1%"><col style="width:5.1%">'
+    + '<col style="width:6.1%"><col style="width:6.3%"><col style="width:5.3%"><col style="width:6.3%">'
+    + '<col style="width:5.4%"><col style="width:4.8%"><col style="width:5.2%"><col style="width:8.7%">'
+    + '</colgroup>'
+    // R2-R3: Title (Lớn, in đậm nổi bật) | Ngày xuất hàng / INVOICE NO | ページ / 版数
+    + '<tr class="q023-meta-top">'
+    + '<td colspan="8" rowspan="2" class="q023-title">'
+    + '<span class="q023-title-jp">検査成績記録表</span>'
+    + '<span class="q023-title-vn">BẢNG GHI KẾT QUẢ KIỂM TRA</span>'
+    + '</td>'
+    + '<td colspan="2" class="q023-lbl-c">Ngày xuất hàng</td>'
+    + '<td colspan="3" class="q023-val-c">' + esc(fmtDateDMY(S.shipDate)) + '</td>'
+    + '<td colspan="2" class="q023-lbl-c">ページ</td>'
+    + '<td class="q023-val-c">' + pageLabel + '</td>'
+    + '</tr>'
+    + '<tr class="q023-meta-top">'
+    + '<td colspan="2" class="q023-lbl-c">INVOICE NO</td>'
+    + '<td colspan="3" class="q023-val-c">' + esc(S.invoiceNo || "") + '</td>'
+    + '<td colspan="2" class="q023-lbl-c">版数</td>'
+    + '<td class="q023-val-c">' + esc(S.rev || "") + '</td>'
+    + '</tr>'
+    // R4: 品名 (BOWL FEEDER / INLINE FEEDER) & 型式 Loại hình — In đậm & phóng to
+    + '<tr class="q023-meta-main">'
+    + '<td colspan="4" class="q023-lbl-l">品 名　TÊN SẢN PHẨM</td>'
+    + '<td colspan="4" class="q023-val-prod"' + prodFont + '>' + esc(S.productName || "") + '</td>'
+    + '<td colspan="2" class="q023-lbl-model">型式 Loại hình</td>'
+    + '<td colspan="6" class="q023-val-model"' + modelFont + '>' + esc(S.model || "") + '</td>'
+    + '</tr>'
+    // R5-R9: Meta fields (phóng to đều nhãn & giá trị)
+    + '<tr class="q023-meta-row">'
+    + '<td colspan="4" class="q023-lbl-l">LOT NO :</td>'
+    + '<td colspan="4" class="q023-val-l">' + esc(S.lotNo || "") + '</td>'
+    + '<td colspan="4" class="q023-lbl-l">組立者 (Người lắp ráp)</td>'
+    + '<td colspan="4" class="q023-val-c"' + assemStyle + '>' + esc(S.assembler || "") + '</td>'
+    + '</tr>'
+    + '<tr class="q023-meta-row">'
+    + '<td colspan="4" class="q023-lbl-l-sm">仕様書（図面番号） Số hiệu bản vẽ</td>'
+    + '<td colspan="4" class="q023-val-l"' + dwgFont + '>' + esc(S.drawingNo || "") + '</td>'
+    + '<td colspan="4" class="q023-lbl-l-sm">検査場所 (Địa điểm kiểm tra)</td>'
+    + '<td colspan="4" class="q023-val-c">' + esc(S.place || "SANKI VIET NAM") + '</td>'
+    + '</tr>'
+    + '<tr class="q023-meta-row">'
+    + '<td colspan="4" class="q023-lbl-l">検査規格 Quy cách kiểm tra</td>'
+    + '<td colspan="4" class="q023-val-l">' + esc(S.specStd || "SIR-3070") + '</td>'
+    + '<td colspan="4" class="q023-lbl-l">検査者名 (Người kiểm)</td>'
+    + '<td colspan="4" class="q023-val-c"' + inspStyle + '>' + esc(S.inspector || "") + '</td>'
+    + '</tr>'
+    + '<tr class="q023-meta-row">'
+    + '<td colspan="4" class="q023-lbl-l">ロットの大きさ Số lô</td>'
+    + '<td colspan="4" class="q023-val-c">' + esc(S.lotSize || "") + '</td>'
+    + '<td colspan="4" class="q023-lbl-l">検査日 (Ngày kiểm tra)</td>'
+    + '<td colspan="4" class="q023-val-c">' + esc(fmtDateDMY(S.inspectDate)) + '</td>'
+    + '</tr>'
+    + '<tr class="q023-meta-row">'
+    + '<td colspan="4" class="q023-lbl-l-sm">サンプルの大きさ Số lượng mẫu</td>'
+    + '<td colspan="4" class="q023-val-c">' + esc(S.lotSize || "") + '</td>'
+    + '<td colspan="4" class="q023-lbl-l">検査条件 (ĐK kiểm tra)</td>'
+    + '<td colspan="2" class="q023-cond-cell">温度 <b>' + tempDisplay + '</b> ℃</td>'
+    + '<td colspan="2" class="q023-cond-cell"' + weatherStyle + '>天気 <b>' + esc(S.weather || "") + '</b></td>'
+    + '</tr>'
+    // Divider row (R10)
+    + '<tr class="q023-divider"><td colspan="16"></td></tr>'
+    // R11: Japanese item headers
+    + '<tr class="q023-hdr-r1">'
+    + '<th colspan="2">検査項目</th>'
+    + '<th>高さ①</th><th>高さ②</th><th>高さ③</th><th>高さ④</th>'
+    + '<th>平行度</th><th>入力電圧</th><th>搬送時間</th><th>周波数</th>'
+    + '<th>電流値</th><th>加速度電圧</th><th>動作確認</th><th>異音</th><th>外観</th><th>備考</th>'
+    + '</tr>'
+    // R12: Vietnamese item headers
+    + '<tr class="q023-hdr-r2">'
+    + '<th colspan="2">Chỉ tiêu kiểm tra</th>'
+    + '<th>Chiều cao</th><th>Chiều cao</th><th>Chiều cao</th><th>Chiều cao</th>'
+    + '<th>Độ chênh<br>lệch</th><th>Điện áp<br>đầu vào</th><th>Tốc độ chạy<br>(Sec)</th><th>Tần số<br>(Hz)</th>'
+    + '<th>Dòng điện<br>(mA)</th><th>Tốc độ điện<br>áp (mV)</th><th>Kiểm tra<br>hoạt động</th><th>Âm thanh<br>lạ</th><th>Ngoại<br>quan</th><th>Ghi chú</th>'
+    + '</tr>'
+    // R13-R15: Spec rows
+    + '<tr class="q023-spec-row">'
+    + '<td rowspan="3" style="font-weight:900;font-size:9.2pt">規格値</td>'
+    + '<td style="font-size:7.6pt;font-weight:800">寸法</td>'
+    + '<td>' + hNomTxt + '</td><td>' + hNomTxt + '</td><td>' + hNomTxt + '</td><td>' + hNomTxt + '</td>'
+    + '<td>' + parTxt + '</td><td>' + vNomTxt + '</td><td>' + secTxt + '</td><td>' + fMinTxt + '</td>'
+    + '<td></td><td></td><td></td><td></td><td></td><td></td>'
+    + '</tr>'
+    + '<tr class="q023-spec-row">'
+    + '<td rowspan="2" style="font-size:7.6pt;font-weight:800">公差</td>'
+    + '<td>' + hPlusTxt + '</td><td>' + hPlusTxt + '</td><td>' + hPlusTxt + '</td><td>' + hPlusTxt + '</td>'
+    + '<td>-</td><td>' + vPlusTxt + '</td><td></td><td>' + fMaxTxt + '</td>'
+    + '<td></td><td></td><td></td><td></td><td></td><td></td>'
+    + '</tr>'
+    + '<tr class="q023-spec-row">'
+    + '<td>' + hMinusTxt + '</td><td>' + hMinusTxt + '</td><td>' + hMinusTxt + '</td><td>' + hMinusTxt + '</td>'
+    + '<td>-</td><td>' + vMinusTxt + '</td><td></td><td></td>'
+    + '<td></td><td></td><td></td><td></td><td></td><td></td>'
+    + '</tr>'
+    // R16-R31: 16 data rows
+    + dataRows
+    + '</table>'
+    // Divider gap before footer (R32)
+    + '<div style="height:1.0mm"></div>'
+    // FOOTER (R33-R39): 承認 (left) | 確認 (middle) | 記事 Ghi chú (right)
+    + '<table class="q023-foot-tbl">'
+    + '<colgroup><col style="width:17.5%"><col style="width:17.5%"><col style="width:65%"></colgroup>'
+    + '<tr class="q023-verdict-row">'
+    + '<td>ロットの合否</td>'
+    + '<td><span class="' + vOkCls + '">OK</span> ・ <span class="' + vNgCls + '">NG</span></td>'
+    + '<td rowspan="4" class="q023-notes-cell"><div style="font-weight:900;margin-bottom:0.8mm">記 事　Ghi chú</div>' + esc(S.lotNotes || "").replace(/\n/g, "<br>") + '</td>'
+    + '</tr>'
+    + '<tr class="q023-sign-hdr">'
+    + '<td>承認　Xác nhận</td>'
+    + '<td>確認　Kiểm tra</td>'
+    + '</tr>'
+    + '<tr>'
+    + '<td class="q023-sign-box">' + apprCir + '</td>'
+    + '<td class="q023-sign-box">' + chkCir + '</td>'
+    + '</tr>'
+    + '<tr class="q023-sign-date">'
+    + '<td>' + fmtDateJP(S.approverTime) + '</td>'
+    + '<td>' + fmtDateJP(S.checkTime) + '</td>'
+    + '</tr>'
+    + '</table>'
+    + '</div>'
+    + '<div class="q023-company">株式会社　産機</div>'
+    + '</div>';
+}
+
+function openPreview() {
+  syncHeaderFromDom();
+  updateStatusUI();
+  $("pMount").innerHTML = buildAllPagesHtml();
+  $("pModal").classList.add("open");
+}
+
+function doPrint() {
+  if (S.status !== "checked" && S.status !== "approved") {
+    alert("Phiếu đang là Bản nháp — hãy nhập đủ thông tin và bấm '1. Kiểm tra xong & Đổ vào 入力データ' trước khi In A4.");
+    return;
+  }
+  syncHeaderFromDom();
+  closeModal("pModal");
+  $("print-area").innerHTML = buildAllPagesHtml();
+  setTimeout(() => window.print(), 180);
+}
+
+function sanitizePart(val, fb) {
+  return String(val || fb).trim().replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_");
+}
+
+async function exportAndEmailPdf(sendEmail) {
+  if (S.status !== "checked" && S.status !== "approved") {
+    alert("Phiếu đang là Bản nháp — hãy nhập đủ thông tin và bấm '1. Kiểm tra xong & Đổ vào 入力データ' trước khi Xuất PDF.");
+    return;
+  }
+  syncHeaderFromDom();
+  if (typeof html2canvas === "undefined" || typeof window.jspdf === "undefined") {
+    alert("Không tải được thư viện xuất PDF (kiểm tra Internet). Bạn có thể dùng nút In A4 ngang.");
+    return;
+  }
+  const fileName = "Q023_" + sanitizePart(S.model, "MODEL") + "_" + sanitizePart(S.lotNo, "LOT") + ".pdf";
+  const stage = $("pdf-stage");
+  stage.innerHTML = buildAllPagesHtml();
+  const pageEls = stage.querySelectorAll(".q023-page");
+  showLoader("📄 Đang tạo file " + fileName + " (" + pageEls.length + " trang)...");
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 4;
+    const maxW = pageW - margin * 2;
+    const maxH = pageH - margin * 2;
+
+    for (let i = 0; i < pageEls.length; i++) {
+      if (i > 0) pdf.addPage("a4", "landscape");
+      const canvas = await html2canvas(pageEls[i], {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false
+      });
+      const imgData = canvas.toDataURL("image/jpeg", 0.94);
+      const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+      const w = canvas.width * ratio;
+      const h = canvas.height * ratio;
+      pdf.addImage(imgData, "JPEG", (pageW - w) / 2, (pageH - h) / 2, w, h);
+    }
+
+    pdf.save(fileName);
+
+    const shouldMail = (sendEmail || S.status === "approved") && !!appCfg.apiUrl;
+    if (shouldMail) {
+      showLoader("📧 Đang lưu PDF lên Drive & gửi email tới " + (appCfg.email || DEFAULT_EMAIL) + "...");
+      const dataUri = pdf.output("datauristring") || "";
+      const base64 = dataUri.indexOf(",") >= 0 ? dataUri.split(",")[1] : "";
+      if (!base64) throw new Error("Không tạo được dữ liệu PDF Base64.");
+      const res = await apiPost({
+        action: "send_pdf",
+        id: S.id,
+        email: appCfg.email || DEFAULT_EMAIL,
+        fileName: fileName,
+        model: S.model,
+        lotNo: S.lotNo,
+        lotSize: S.lotSize,
+        invoiceNo: S.invoiceNo,
+        shipDate: fmtDateDMY(S.shipDate),
+        verdict: S.verdict,
+        pdfBase64: base64
+      }, 45000);
+      if (!res || !res.ok) throw new Error((res && res.error) || "Gửi email thất bại");
+      S.pdfStatus = res.pdfStatus || ("Đã gửi " + nowStampShort());
+      upsertLocalRec(S); saveLocalCur();
+      setBanner("a-ok", "<strong>Hoàn tất!</strong> Đã cập nhật <code>入力データ</code>, tải về <b>" + esc(fileName) + "</b>, lưu vào Drive (<code>" + esc(res.folder || "Q023_PDF") + "</code>) và gửi email tới <b>" + esc(appCfg.email || DEFAULT_EMAIL) + "</b>.");
+    } else {
+      setBanner("a-ok", "Đã xuất file PDF <b>" + esc(fileName) + "</b> (" + pageEls.length + " trang).");
+    }
+  } catch (err) {
+    setBanner("a-err", "Lỗi xuất / gửi PDF: " + esc(err.message));
+  } finally {
+    stage.innerHTML = "";
+    hideLoader();
+  }
+}
+
+// ==================== INIT ====================
+loadLocal();
+if (S && S.model) {
+  const initSk = getModelSkipList(S.model);
+  if (initSk.length && !S.overrideSkip) {
+    if (hasRealDataInSkipCols(S, initSk)) S.overrideSkip = true;
+    else applySkipValues([], initSk, false);
+  }
+}
+populateModelDatalist();
+syncToDOM();
+if (appCfg.apiUrl) syncFromCloud(false);
+</script>
+</body>
+</html>

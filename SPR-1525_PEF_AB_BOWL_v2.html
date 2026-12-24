@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SPR-1525 | PEF ボウル (A/B BOWL TYPE) v2 — Phiếu Check Quy Trình (6 PCS)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:90px}
+.topbar{position:sticky;top:0;z-index:100;background:#0f4c81;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.topbar strong{font-size:15px;display:block}.topbar span{font-size:11.5px;opacity:.85}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:none;border-radius:7px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:opacity .15s}
+.btn:active{opacity:.85}
+.btn:disabled{background:#94a3b8!important;color:#e2e8f0!important;cursor:not-allowed;opacity:.75}
+.btn-prev{background:#334155;color:#fff}
+.btn-list{background:#0284c7;color:#fff}
+.btn-new{background:#0d9488;color:#fff}
+.btn-cfg{background:rgba(255,255,255,.18);color:#fff}
+.btn-light{background:rgba(255,255,255,.2);color:#fff}
+.btn-st1{background:#2563eb;color:#fff}
+.btn-st2{background:#eab308;color:#0f172a}
+.btn-st2b{background:#7c3aed;color:#fff}
+.btn-st3{background:#16a34a;color:#fff}
+.btn-prn{background:#475569;color:#fff}
+.btn-warn{background:#dc2626;color:#fff}
+.btn-lock{background:#0f4c81;color:#fff}
+.btn-draft-save{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}
+.btn-del-cur{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+.btn-del-sm{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;margin-left:5px}
+.lock-pill{padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid transparent}
+.lk-on{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.lk-off{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+main.form-locked input:disabled,main.form-locked select:disabled,main.form-locked textarea:disabled{background:#f1f5f9!important;color:#475569!important;cursor:not-allowed!important;opacity:.92}
+main.form-locked button:not(.wf-keep):disabled{opacity:.55!important;cursor:not-allowed!important}
+.card-ship{border:2px solid #eab308;background:#fefce8}
+.inp-y{background:#fef9c3!important;border-color:#eab308!important;color:#0f172a!important;font-weight:700!important}
+.rtabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.rtab{height:38px;padding:0 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13px;font-weight:700;cursor:pointer}
+.rtab.act{background:#0f4c81;border-color:#0f4c81;color:#fff}
+.rtab.trash.act{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.bsm-rst{background:#16a34a!important;color:#fff!important}
+.bsm-del{background:#fee2e2!important;color:#b91c1c!important;border:1px solid #fca5a5!important;margin-left:5px}
+.a4 table.a4-meta-tbl td{border-top:none!important}
+.a4 table.a4-body-tbl tr:first-child td{border-top:none!important}
+
+
+.btn-lg{padding:11px 18px;font-size:14.5px;border-radius:9px}
+
+.wrap{max-width:1160px;margin:12px auto;padding:0 14px;display:flex;flex-direction:column;gap:14px}
+
+/* Workflow bar */
+.wf-bar{background:#fff;border:1.5px solid #cbd5e1;border-radius:11px;padding:11px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.wf-info{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.st-pill{padding:4px 10px;border-radius:99px;font-weight:700;font-size:12px}
+.st-draft{background:#e2e8f0;color:#334155}
+.st-issued{background:#dbeafe;color:#1d4ed8}
+.st-assembled{background:#fef3c7;color:#b45309}
+.st-inspected{background:#ede9fe;color:#6d28d9}
+.st-approved{background:#dcfce7;color:#15803d}
+.wf-btns{display:flex;flex-wrap:wrap;gap:7px}
+
+.alert{border-radius:9px;padding:11px 14px;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.a-wait{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+.a-err{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.a-ok{background:#dcfce7;border-color:#86efac;color:#15803d}
+.a-info{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1}
+
+.card{background:#fff;border-radius:11px;padding:15px;border:1px solid #cbd5e1;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card-issue{border-top:4px solid #2563eb;background:#f8fbff}
+.card-asm-end{border:2px solid #eab308;background:#fefce8}
+.card-ins-end{border:2px solid #7c3aed;background:#faf5ff}
+.card-approve{border:2px solid #16a34a;background:#f0fdf4}
+.st-2{border-top:4px solid #d97706}.st-3{border-top:4px solid #0d9488}.st-4{border-top:4px solid #0284c7}.st-5{border-top:4px solid #dc2626}.st-6{border-top:4px solid #7c3aed}
+.ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid #e8f1fa}
+.ct{font-size:15.5px;font-weight:700;color:#0f4c81;display:flex;align-items:center;gap:7px}
+.bdg{background:#0f4c81;color:#fff;padding:3px 9px;border-radius:6px;font-size:12.5px}
+.st-2 .bdg{background:#d97706}.st-3 .bdg{background:#0d9488}.st-4 .bdg{background:#0284c7}.st-5 .bdg{background:#dc2626}.st-6 .bdg{background:#7c3aed}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12.5px;font-weight:600;color:#475569}
+.fld input,.fld select{height:40px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:7px;font-size:14.5px;width:100%;min-width:0;color:#15803d;font-weight:600;background:#fff}
+.miss{border-color:#b91c1c!important;background:#fef2f2!important}
+.tbox{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:10px;margin-top:10px}
+.tbox.ins-tbox{background:#fdf4ff;border-color:#d8b4fe;margin-top:0;margin-bottom:12px}
+.tbox-t{font-size:13px;font-weight:700;color:#0f4c81;margin-bottom:8px}
+.trow{display:grid;grid-template-columns:86px 1fr 1fr auto;gap:8px;align-items:end;padding:6px 0;border-bottom:1px dashed #cbd5e1}
+.trow.end{grid-template-columns:86px 1.1fr .9fr .7fr auto}
+.trow:last-child{border-bottom:none}
+@media(max-width:740px){.trow,.trow.end{grid-template-columns:1fr 1fr}}
+.sbdg{font-size:12px;font-weight:700;background:#e2e8f0;color:#1e293b;padding:8px 6px;border-radius:6px;text-align:center}
+.sbdg.req{background:#dbeafe;color:#1e40af}
+.twrap{display:flex;flex-direction:column;gap:3px}
+.twrap span{font-size:11.5px;font-weight:600;color:#475569}
+.twrap input{height:36px;padding:0 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13.5px;font-weight:600;width:100%;min-width:0;color:#15803d;background:#fff}
+.bnow{height:36px;padding:0 10px;border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.usel{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ubtn{flex:1;min-width:60px;height:42px;border-radius:7px;border:2px solid #cbd5e1;background:#fff;font-size:14.5px;font-weight:700;cursor:pointer}
+.ubtn.act{background:#0f4c81;color:#fff;border-color:#0f4c81}
+.qbar{background:#f8fafc;border:1px dashed #94a3b8;border-radius:8px;padding:9px 11px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.qbar span{font-size:13px;font-weight:600;color:#475569}
+.qbar input{height:36px;padding:0 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:14px;width:150px;text-transform:uppercase;font-weight:700}
+.bsm{height:36px;padding:0 12px;font-size:13px;border-radius:6px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer}
+.citem{border:1.5px solid #cbd5e1;border-left:6px solid #0284c7;border-radius:9px;padding:12px;margin-bottom:12px;background:#fff}
+.st-2 .citem{border-left-color:#d97706}.st-3 .citem{border-left-color:#0d9488}.st-4 .citem{border-left-color:#0284c7}.st-5 .citem{border-left-color:#dc2626}.st-6 .citem{border-left-color:#7c3aed}
+.citem.done{border-left-color:#16a34a!important;background:#f0fdf4;border-color:#86efac}
+.dbox{background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:9px 11px;margin-bottom:10px}
+.dbox-sub{margin-top:14px;border-top:1px dashed #cbd5e1;padding-top:14px}
+.citem.done .dbox{background:#dcfce7;border-color:#86efac}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-wrap:wrap;gap:6px}
+.nbdg{background:#0f4c81;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#b45309}
+.citem.done .pill{background:#16a34a;color:#fff}
+.jpt{font-size:14px;font-weight:700;color:#0f172a;line-height:1.45}
+.vit{font-size:14px;font-weight:600;color:#0369a1;margin-top:3px;line-height:1.4}
+.red-em{color:#dc2626;font-weight:700}
+.pbox{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 10px;padding:9px;background:#eff6ff;border-radius:7px;border:1.5px solid #93c5fd}
+.pgrp{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#1e3a8a}
+.pgrp input{width:130px;height:36px;padding:0 7px;border:1.5px solid #60a5fa;border-radius:6px;font-size:14px;font-weight:700;background:#fff;color:#15803d}
+.blue-hint{font-size:12.5px;font-weight:700;color:#1d4ed8;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;padding:6px 10px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.blue-box-wrap{display:flex;flex-direction:column;gap:2px}
+.blue-box-wrap span{font-size:10.5px;font-weight:700;color:#1d4ed8;text-align:center}
+.blue-inp{width:100%;height:34px;border:1.5px solid #60a5fa;border-radius:6px;padding:0 5px;font-size:13px;font-weight:700;text-align:center;background:#dbeafe;color:#15803d}
+.blue-inp:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.2)}
+.ugrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+@media(max-width:900px){.ugrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.ugrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ucell{border:1.5px solid #cbd5e1;border-radius:7px;padding:7px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.ucell.dis{opacity:.35;pointer-events:none;background:#f1f5f9}
+.ucell.cfl{border-color:#b91c1c;background:#fef2f2}
+.cbtn{width:100%;height:38px;border-radius:6px;border:1.5px solid #94a3b8;background:#f8fafc;font-size:14px;font-weight:700;cursor:pointer;color:#334155}
+.cbtn.chk{background:#16a34a;border-color:#15803d;color:#fff}
+.cbtn.need-blue{background:#f1f5f9;border-style:dashed;border-color:#60a5fa;color:#64748b;font-size:12.5px}
+.winp{width:100%;height:34px;border:1.5px solid #cbd5e1;border-radius:6px;padding:0 4px;font-size:13px;font-weight:700;text-align:center;text-transform:uppercase}
+.cfl-t{font-size:11px;color:#b91c1c;font-weight:700;text-align:center}
+.strow{display:flex;gap:5px;align-items:center;min-width:0}
+.strow input{flex:1;min-width:0;height:36px;padding:0 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;font-weight:600;background:#fff;color:#15803d}
+.bmini{height:36px;padding:0 10px;border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0}
+.stage-action-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1}
+
+/* Modals */
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.82);z-index:999;overflow:auto;padding:14px}
+.modal.open{display:block}
+.mbar{max-width:1160px;margin:0 auto 10px;background:#1e293b;color:#fff;padding:10px 14px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.pwrap{max-width:1160px;margin:0 auto;background:#fff;padding:12px;border-radius:8px;overflow-x:auto}
+.cfg-box{max-width:620px;margin:40px auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+/* Record List Table */
+.rec-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.rec-tools input,.rec-tools select{height:38px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:7px;font-size:13.5px}
+.rec-table{width:100%;border-collapse:collapse;font-size:13px}
+.rec-table th,.rec-table td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left}
+.rec-table th{background:#f1f5f9;color:#0f4c81;font-weight:700}
+.rec-table tr:hover{background:#f8fafc}
+.rec-table tr.cur-row{background:#eff6ff}
+
+/* Loading overlay */
+.loader{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:2000;align-items:center;justify-content:center}
+.loader.open{display:flex}
+.loader-card{background:#fff;padding:22px 28px;border-radius:12px;text-align:center;font-weight:700;color:#0f4c81;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+
+#print-area{display:none}
+#pdf-stage{position:fixed;left:-99999px;top:0;width:274mm;background:#fff}
+
+/* ================= A4 LANDSCAPE PRINT SHEET (GIỮ NGUYÊN ĐỊNH DẠNG PHIẾU TRƯỚC) ================= */
+.a4{width:274mm;background:#fff;color:#000;font-family:"MS PGothic","Noto Sans JP","DejaVu Sans",Arial,sans-serif;border:1.5px solid #000;margin:0 auto}
+.a4 table{width:100%;border-collapse:collapse;table-layout:fixed}
+.a4 td{border:1px solid #000;padding:0.3px 1.5px;vertical-align:middle;font-size:7.2pt;line-height:1.22;word-break:break-word;overflow-wrap:break-word}
+.a4-hd{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;border-bottom:1.5px solid #000;background:#f8fafc}
+.a4-hd h1{margin:0;font-size:10.5pt;font-weight:700}.a4-hd b{font-size:8pt}
+.jl{color:#000;font-size:6.0pt;display:block;line-height:1.05}.vl{color:#0056b3;font-size:5.7pt;display:block;line-height:1.05}
+.uv{display:inline-block;min-width:16px;border-bottom:1px solid #15803d;text-align:center;font-weight:700;padding:0 2px;color:#15803d}
+.val-g{color:#15803d;font-weight:700}
+.cm{font-size:8.5pt;font-weight:700;text-align:center;padding:0!important;color:#15803d}
+.wc{font-size:6.3pt;font-weight:700;text-align:center;padding:0!important;letter-spacing:-.2px}
+.blue-cell{background:#ddebf7;text-align:center;font-size:6.3pt;font-weight:700;height:14px;padding:1px!important;color:#15803d}
+.sl{background:linear-gradient(to top left,transparent calc(50% - .7px),#000,transparent calc(50% + .7px))}
+.sbox{height:46px;text-align:center;vertical-align:middle;padding:2px 1px!important}
+.scir{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;border:1.4px solid #dc2626;border-radius:50%;color:#dc2626;font-weight:700;font-size:6.4pt;line-height:1.05;overflow:hidden;margin:0 auto}
+.stim{display:block;font-size:5.5pt;color:#15803d;margin-top:2px;font-weight:700}
+
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  html,body{width:100%;background:#fff!important;padding:0!important;margin:0!important}
+  .topbar,.wrap,.modal,.loader,#pdf-stage{display:none!important}
+  #print-area{display:block!important;width:100%}
+  .a4{width:100%!important;max-width:100%!important;border:1.5px solid #000!important;page-break-inside:avoid!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <strong>SPR-1525 Cloud | PEF ボウル (A/B BOWL TYPE) — Phiếu Check Quy Trình (6 PCS)</strong>
+    <span>4 Giai đoạn: Phát hành → Lắp ráp → Kiểm tra → Xác nhận & Gửi PDF</span>
+  </div>
+  <div class="actions">
+    <a href="index.html" class="btn btn-light" style="text-decoration:none;border:1px solid rgba(255,255,255,.32)">🏠 Trang chủ</a>
+    <button type="button" class="btn btn-list" onclick="openRecords()">📂 Kho phiếu (<span id="recCnt">0</span>)</button>
+    <button type="button" class="btn btn-new" onclick="createNewRecord()">➕ Tạo phiếu mới</button>
+    <button type="button" class="btn btn-prev" onclick="openPreview()">👁 Xem trước A4</button>
+    <button type="button" class="btn btn-cfg" onclick="openCfg()">⚙️ Cài đặt Cloud</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- STATUS BAR -->
+  <div class="wf-bar">
+    <div class="wf-info">
+      <span id="curIdLabel" style="font-weight:700;color:#0f4c81">Phiếu: Mới</span>
+      <span id="curStatusPill" class="st-pill st-draft">Bản nháp</span>
+      <span id="lockStatusPill" class="lock-pill lk-off">🔓 Đang mở</span>
+      <span id="cloudBadge" style="font-size:12px;color:#64748b"></span>
+    </div>
+    <div class="wf-btns">
+      <button type="button" id="btnSaveDraft" class="btn btn-draft-save wf-keep" onclick="submitDraft()">💾 Lưu nháp</button>
+      <button type="button" id="btnDelDraft" class="btn btn-del-cur wf-keep" style="display:none" onclick="deleteDraftRec(S.id)">🗑 Xóa nháp</button>
+      <button type="button" id="btnPrn" class="btn btn-prn wf-keep" disabled onclick="doPrint()">🖨 In / Lưu PDF</button>
+      <button type="button" id="btnToggleLock" class="btn btn-lock wf-keep" onclick="toggleLockForm()">🔒 Khóa phiếu</button>
+    </div>
+  </div>
+
+  <div id="stBox" class="alert a-info">
+    <strong>Quy trình 4 bước (mẫu PEF ボウル / A.B BOWL TYPE):</strong> (1) Ký <b>Phát hành</b> ở đầu trang. (2) Người lắp ráp nhập đầy đủ Thông tin chung, TG lắp ráp, CĐ 1 (đủ cả <b>1-①</b> và <b>1-②</b>) → CĐ 4 (ở mục <b>3-①</b> nhập <b>ô màu xanh</b> trước khi tích check; ở mục đầu <b>CĐ 4 使用参考資料</b> nhập tài liệu tham khảo và tích check đủ từng con) rồi bấm <b>Hoàn thành lắp ráp</b>. (3) Người kiểm tra nhập TG kiểm tra, CĐ 5 và bấm <b>Hoàn thành kiểm tra</b>. (4) Cuối trang hoàn tất Đóng gói & ký <b>Xác nhận</b> để gửi PDF về Mail.
+  </div>
+
+  <!-- GIAI ĐOẠN 1: PHÁT HÀNH -->
+  <section class="card card-issue">
+    <div class="ch">
+      <div class="ct"><span class="bdg" style="background:#2563eb">Giai đoạn 1</span> 発行者 Phát hành phiếu (Chỉ cần ký tên phát hành)</div>
+    </div>
+    <div class="g2" style="align-items:end">
+      <div class="fld">
+        <label>発行者 Tên người phát hành *</label>
+        <input id="sg1" placeholder="Nhập tên người phát hành" style="text-transform:uppercase" oninput="onSign(1)">
+      </div>
+      <div class="fld">
+        <label>Thời gian phát hành *</label>
+        <div class="strow">
+          <input id="sgt1" placeholder="YY/MM/DD HH:MM" oninput="chg()">
+          <button type="button" class="bmini" onclick="nowSign(1)">⏱ Hiện tại</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage-action-row">
+      <span style="font-size:12.5px;color:#475569">Người phát hành không cần nhập SER No, Mã bản vẽ, Loại hình, Số lượng (người lắp ráp sẽ nhập bên dưới).</span>
+      <button type="button" id="btnStage1" class="btn btn-st1 btn-lg" onclick="submitStage1()">📤 1. Lưu & Phát hành</button>
+    </div>
+  </section>
+
+  <!-- THÔNG TIN CHUNG + THỜI GIAN BẮT ĐẦU LẮP RÁP -->
+  <section class="card">
+    <div class="ch"><div class="ct"><span class="bdg">Thông tin chung & Bắt đầu lắp ráp</span> Người lắp ráp nhập lô hàng & TG bắt đầu</div></div>
+    <div class="g4">
+      <div class="fld"><label>シリアルナンバー SER No *</label><input id="serNo" placeholder="VD: PEF-261222-01" oninput="chg()"></div>
+      <div class="fld"><label>図番 MÃ BẢN VẼ *</label><input id="drawingNo" placeholder="VD: 1234" oninput="chg()"></div>
+      <div class="fld"><label>型式 LOẠI HÌNH *</label><input id="modelType" placeholder="VD: PEF-A/B" oninput="chg()"></div>
+      <div class="fld"><label>数量 SỐ LƯỢNG *</label><input id="totalQty" placeholder="VD: 6" oninput="chg()"></div>
+    </div>
+
+    <div class="tbox">
+      <div class="tbox-t">⏱ Thời gian bắt đầu LẮP RÁP (Tối đa 2 ca)</div>
+      <div class="trow">
+        <div class="sbdg req">Lắp ráp Ca 1 *</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày *</span><input id="asd0" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG bắt đầu *</span><input id="ast0" placeholder="HH:MM" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowAsmStart(0)">⏱ Giờ hiện tại</button>
+      </div>
+      <div class="trow">
+        <div class="sbdg">Lắp ráp Ca 2</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày</span><input id="asd1" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG bắt đầu</span><input id="ast1" placeholder="HH:MM" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowAsmStart(1)">⏱ Giờ hiện tại</button>
+      </div>
+    </div>
+
+    <div class="fld" style="margin-top:12px">
+      <label>Số lượng con hàng thực tế trên phiếu này (cột 1 → 6):</label>
+      <div class="usel" id="uSel">
+        <button type="button" class="ubtn" data-c="1" onclick="setU(1)">1 con</button>
+        <button type="button" class="ubtn" data-c="2" onclick="setU(2)">2 con</button>
+        <button type="button" class="ubtn" data-c="3" onclick="setU(3)">3 con</button>
+        <button type="button" class="ubtn" data-c="4" onclick="setU(4)">4 con</button>
+        <button type="button" class="ubtn" data-c="5" onclick="setU(5)">5 con</button>
+        <button type="button" class="ubtn act" data-c="6" onclick="setU(6)">6 con</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÔNG ĐOẠN 1 (1-① KIỂM TRA NVL & 1-② CHUẨN BỊ CCDC) -->
+  <section class="card">
+    <div class="ch"><div class="ct"><span class="bdg">Công đoạn 1</span> 部品確認 / 工具・測定器準備 — Kiểm tra NVL & Chuẩn bị CCDC</div></div>
+    <!-- 1-① -->
+    <div class="dbox">
+      <div class="dh"><span class="nbdg">Mục ①</span><span style="font-size:12px;color:#475569;font-weight:600">部品確認 Kiểm tra NVL</span></div>
+      <div class="jpt">① 型式、数量の確認</div>
+      <div class="vit">KIỂM TRA LOẠI HÌNH, SỐ LƯỢNG</div>
+    </div>
+    <div class="g3">
+      <div class="fld"><label>Xác nhận (1-①) *</label><input id="s1Code" placeholder="VD: OK" oninput="chg()"></div>
+      <div class="fld"><label>（照合者名）Đối chiếu *</label><input id="s1Ver" placeholder="Tên người đối chiếu" style="text-transform:uppercase" oninput="chg()"></div>
+    </div>
+
+    <!-- 1-② (bắt buộc nhập đầy đủ cả ô xác nhận và người đối chiếu) -->
+    <div class="dbox-sub">
+      <div class="dbox" style="margin-bottom:8px">
+        <div class="dh"><span class="nbdg" style="background:#0d9488">Mục ②</span><span style="font-size:12px;color:#475569;font-weight:600">工具・測定器準備 Chuẩn bị CCDC</span></div>
+        <div class="jpt">② 組立治具、六角レンチM、トルクレンチ、ソケットM、シクネスゲージ、デプスゲージ、ニッパー、プラスチックハンマー、電工ペンチ、クランプメータ、デジタルハイテスタ、コントローラー、ストップウォッチ</div>
+        <div class="vit">Khung, Lục giác, Cần gặt, đầu khẩu, Thước đo khe, Thước đo độ cao, kìm cắt, Búa nhựa, Kìm bấm dây điện, Đồng hồ đo mA, mV, Hz, SEC</div>
+      </div>
+      <div class="g3">
+        <div class="fld"><label>Xác nhận (1-②) *</label><input id="s1tCode" placeholder="VD: OK" oninput="chg()"></div>
+        <div class="fld"><label>（照合者名）Đối chiếu CCDC *</label><input id="s1tVer" placeholder="Tên người đối chiếu CCDC" style="text-transform:uppercase" oninput="chg()"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÔNG ĐOẠN 2, 3, 4 (LẮP RÁP) -->
+  <div id="dynAsmSteps"></div>
+
+  <!-- KẾT THÚC LẮP RÁP + KÝ NGƯỜI LẮP RÁP + NÚT HOÀN THÀNH LẮP RÁP -->
+  <section class="card card-asm-end">
+    <div class="ch">
+      <div class="ct"><span class="bdg" style="background:#ca8a04">Hoàn tất Lắp ráp</span> Thời gian kết thúc lắp ráp & Ký tên Người lắp ráp</div>
+    </div>
+    <div class="tbox" style="margin-top:0;margin-bottom:12px">
+      <div class="tbox-t">🏁 Thời gian kết thúc LẮP RÁP (Tối đa 2 ca) & Số lượng hoàn thành</div>
+      <div class="trow end">
+        <div class="sbdg req">Lắp ráp Ca 1 *</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày *</span><input id="aed0" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG kết thúc *</span><input id="aet0" placeholder="HH:MM" oninput="chg()"></div>
+        <div class="twrap"><span>Số lượng (台) *</span><input id="aeq0" placeholder="6" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowAsmEnd(0)">⏱ Hiện tại</button>
+      </div>
+      <div class="trow end">
+        <div class="sbdg">Lắp ráp Ca 2</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày</span><input id="aed1" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG kết thúc</span><input id="aet1" placeholder="HH:MM" oninput="chg()"></div>
+        <div class="twrap"><span>Số lượng (台)</span><input id="aeq1" placeholder="SL" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowAsmEnd(1)">⏱ Hiện tại</button>
+      </div>
+    </div>
+
+    <div class="g2" style="align-items:end">
+      <div class="fld">
+        <label>組立者 Tên Người lắp ráp *</label>
+        <input id="sg2" placeholder="Nhập tên người lắp ráp" style="text-transform:uppercase" oninput="onSign(2)">
+      </div>
+      <div class="fld">
+        <label>Thời gian ký Người lắp ráp *</label>
+        <div class="strow">
+          <input id="sgt2" placeholder="YY/MM/DD HH:MM" oninput="chg()">
+          <button type="button" class="bmini" onclick="nowSign(2)">⏱ Hiện tại</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-action-row">
+      <span style="font-size:12.5px;color:#854d0e">Hệ thống kiểm tra bắt buộc đủ Thông tin chung, TG lắp ráp, CĐ 1 (1-① & 1-②), CĐ 2→4 (gồm ô xanh 3-① và mục đầu CĐ 4 使用参考資料 check từng con) và chữ ký Người lắp ráp.</span>
+      <button type="button" id="btnStage2" class="btn btn-st2 btn-lg" onclick="submitStage2()">✔ 2. Hoàn thành lắp ráp</button>
+    </div>
+  </section>
+
+  <!-- BẮT ĐẦU KIỂM TRA + CÔNG ĐOẠN 5 (KIỂM TRA) -->
+  <section class="card" style="border-top:4px solid #dc2626">
+    <div class="ch"><div class="ct"><span class="bdg" style="background:#dc2626">Bắt đầu Kiểm tra</span> Thời gian bắt đầu công đoạn kiểm tra (Tối đa 2 ca)</div></div>
+    <div class="tbox ins-tbox" style="margin-bottom:0">
+      <div class="tbox-t" style="color:#7e22ce">⏱ Thời gian bắt đầu KIỂM TRA (Tối đa 2 ca)</div>
+      <div class="trow">
+        <div class="sbdg req">Kiểm tra Ca 1 *</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày *</span><input id="isd0" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG bắt đầu *</span><input id="ist0" placeholder="HH:MM" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowInsStart(0)">⏱ Giờ hiện tại</button>
+      </div>
+      <div class="trow">
+        <div class="sbdg">Kiểm tra Ca 2</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày</span><input id="isd1" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG bắt đầu</span><input id="ist1" placeholder="HH:MM" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowInsStart(1)">⏱ Giờ hiện tại</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="dynInsStep"></div>
+
+  <!-- KẾT THÚC KIỂM TRA + KÝ NGƯỜI KIỂM TRA + NÚT HOÀN THÀNH KIỂM TRA -->
+  <section class="card card-ins-end">
+    <div class="ch">
+      <div class="ct"><span class="bdg" style="background:#7c3aed">Hoàn tất Kiểm tra</span> Thời gian kết thúc kiểm tra & Ký tên Người kiểm tra</div>
+    </div>
+    <div class="tbox ins-tbox">
+      <div class="tbox-t" style="color:#7e22ce">🏁 Thời gian kết thúc KIỂM TRA (Tối đa 2 ca) & Số lượng kiểm tra</div>
+      <div class="trow end">
+        <div class="sbdg req">Kiểm tra Ca 1 *</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày *</span><input id="ied0" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG kết thúc *</span><input id="iet0" placeholder="HH:MM" oninput="chg()"></div>
+        <div class="twrap"><span>Số lượng (台) *</span><input id="ieq0" placeholder="6" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowInsEnd(0)">⏱ Hiện tại</button>
+      </div>
+      <div class="trow end">
+        <div class="sbdg">Kiểm tra Ca 2</div>
+        <div class="twrap"><span>Năm/Tháng/Ngày</span><input id="ied1" placeholder="YYYY/MM/DD" oninput="chg()"></div>
+        <div class="twrap"><span>TG kết thúc</span><input id="iet1" placeholder="HH:MM" oninput="chg()"></div>
+        <div class="twrap"><span>Số lượng (台)</span><input id="ieq1" placeholder="SL" oninput="chg()"></div>
+        <button type="button" class="bnow" onclick="nowInsEnd(1)">⏱ Hiện tại</button>
+      </div>
+    </div>
+
+    <div class="g2" style="align-items:end">
+      <div class="fld">
+        <label>検査者 Tên Người kiểm tra *</label>
+        <input id="sgIns" placeholder="Nhập tên người kiểm tra" style="text-transform:uppercase" oninput="onSign('Ins')">
+      </div>
+      <div class="fld">
+        <label>Thời gian ký Người kiểm tra *</label>
+        <div class="strow">
+          <input id="sgtIns" placeholder="YY/MM/DD HH:MM" oninput="chg()">
+          <button type="button" class="bmini" onclick="nowSign('Ins')">⏱ Hiện tại</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-action-row">
+      <span style="font-size:12.5px;color:#6b21a8">Kiểm tra đủ TG kiểm tra, CĐ 5 (không trùng người lắp) và chữ ký Người kiểm tra — sau khi ký xong <b>hệ thống tự động khóa phiếu</b>.</span>
+      <button type="button" id="btnStage2b" class="btn btn-st2b btn-lg" onclick="submitStageInspect()">✔ 3. Hoàn thành kiểm tra &amp; Khóa</button>
+    </div>
+  </section>
+
+  <!-- THÔNG TIN XUẤT HÀNG (MÀU VÀNG — GIỮA CHỮ KÝ KIỂM TRA VÀ XÁC NHẬN) -->
+  <section class="card card-ship">
+    <div class="ch" style="border-bottom-color:#eab308">
+      <div class="ct" style="color:#854d0e"><span class="bdg" style="background:#ca8a04">Xuất hàng</span> 📦 Thông tin xuất hàng (Nằm giữa chữ ký Kiểm tra &amp; Xác nhận)</div>
+      <span style="font-size:12px;color:#713f12;font-weight:600">Hiển thị bên phải ô LOẠI HÌNH / SỐ LƯỢNG trên bản in A4</span>
+    </div>
+    <div class="g2">
+      <div class="fld">
+        <label style="color:#854d0e">Ngày xuất hàng (出荷日) *</label>
+        <input id="shipDateInp" class="inp-y" type="date" oninput="chg()">
+      </div>
+      <div class="fld">
+        <label style="color:#854d0e">INVOICE NO *</label>
+        <input id="invoiceNoInp" class="inp-y" style="text-transform:uppercase" placeholder="VD: SVN260063" oninput="chg()">
+      </div>
+    </div>
+    <div style="margin-top:8px;font-size:12px;color:#713f12;line-height:1.4">
+      Sau khi Người kiểm tra ký xong (phiếu tự động khóa), Người xác nhận bấm <b>🔓 Mở khóa sửa</b> ở đầu trang → điền <b>Ngày xuất hàng</b> &amp; <b>INVOICE NO</b> tại đây → hoàn tất đóng gói (CĐ 6) &amp; ký <b>検印 Xác nhận</b> bên dưới.
+    </div>
+  </section>
+
+  <!-- CÔNG ĐOẠN 6 (ĐÓNG GÓI) -->
+  <div id="dynPackStep"></div>
+
+  <!-- PHÂN LOẠI A/B/C & XÁC NHẬN DUYỆT CUỐI TRANG -->
+  <section class="card card-approve">
+    <div class="ch"><div class="ct"><span class="bdg" style="background:#16a34a">Giai đoạn 4</span> Phân loại A/B/C & 検印 Xác nhận duyệt phiếu</div></div>
+
+    <div class="g3" style="margin-bottom:14px">
+      <div class="fld"><label>Phân loại / Ghi chú A ( )</label><input id="nA" placeholder="Ghi chú A" oninput="chg()"></div>
+      <div class="fld"><label>Phân loại / Ghi chú B ( )</label><input id="nB" placeholder="Ghi chú B" oninput="chg()"></div>
+      <div class="fld"><label>Phân loại / Ghi chú C ( )</label><input id="nC" placeholder="Ghi chú C" oninput="chg()"></div>
+    </div>
+
+    <div class="g2" style="align-items:end">
+      <div class="fld">
+        <label>検印 Tên Người xác nhận (Duyệt) *</label>
+        <input id="sg3" placeholder="Nhập tên người xác nhận" style="text-transform:uppercase" oninput="onSign(3)">
+      </div>
+      <div class="fld">
+        <label>Thời gian xác nhận *</label>
+        <div class="strow">
+          <input id="sgt3" placeholder="YY/MM/DD HH:MM" oninput="chg()">
+          <button type="button" class="bmini" onclick="nowSign(3)">⏱ Hiện tại</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-action-row">
+      <span style="font-size:12.5px;color:#15803d">Khi duyệt, phiếu sẽ khóa sửa, đồng bộ lên Google Sheets và tự động gửi file PDF A4 ngang về Email.</span>
+      <button type="button" id="btnStage3" class="btn btn-st3 btn-lg" onclick="submitStage3()">✅ 4. Duyệt & Gửi PDF về Mail</button>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: XEM TRƯỚC A4 -->
+<div id="pModal" class="modal">
+  <div class="mbar">
+    <strong>Xem trước bản in A4 ngang — SPR-1525 PEF ボウル (A/B BOWL TYPE)</strong>
+    <div class="actions">
+      <button type="button" id="mPrn" class="btn btn-prn" disabled onclick="doPrint()">🖨 In / Lưu PDF</button>
+      <button type="button" class="btn btn-light" onclick="closeModal('pModal')">✕ Đóng</button>
+    </div>
+  </div>
+  <div class="pwrap" id="pMount"></div>
+</div>
+
+<!-- MODAL: KHO DANH SÁCH PHIẾU -->
+<div id="recModal" class="modal">
+  <div class="mbar">
+    <strong>📂 Kho phiếu PEF ボウル (Đồng bộ Máy tính & iPad)</strong>
+    <div class="actions">
+      <button type="button" class="btn btn-list" onclick="syncFromCloud(true)">🔄 Tải mới từ Google Sheets</button>
+      <button type="button" class="btn btn-light" onclick="closeModal('recModal')">✕ Đóng</button>
+    </div>
+  </div>
+  <div class="pwrap">
+    <div class="rtabs">
+      <button type="button" id="tabRecActive" class="rtab act" onclick="switchRecTab('active')">📋 Danh sách phiếu (<span id="recActiveCnt">0</span>)</button>
+      <button type="button" id="tabRecTrash" class="rtab trash" onclick="switchRecTab('trash')">🗑 Thùng rác (<span id="recTrashCnt">0</span>)</button>
+    </div>
+    <div class="rec-tools">
+      <input id="recSearch" placeholder="🔍 Tìm theo SER No, Mã bản vẽ, Loại hình, Người phát hành..." oninput="renderRecTable()" style="flex:1;min-width:220px">
+      <select id="recFilter" onchange="renderRecTable()">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="issued">GĐ 1: Chờ lắp ráp</option>
+        <option value="assembled">GĐ 2: Chờ kiểm tra</option>
+        <option value="inspected">GĐ 3: Chờ xác nhận</option>
+        <option value="approved">GĐ 4: Đã duyệt</option>
+        <option value="draft">Bản nháp</option>
+      </select>
+    </div>
+    <table class="rec-table">
+      <thead>
+        <tr>
+          <th>SER No / Mã phiếu</th>
+          <th>Mã bản vẽ</th>
+          <th>Loại hình</th>
+          <th>INVOICE / Ngày xuất</th>
+          <th>Trạng thái</th>
+          <th>Phát hành / Lắp ráp / Kiểm tra / Xác nhận</th>
+          <th>Cập nhật</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="recTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: CÀI ĐẶT GOOGLE APPS SCRIPT & EMAIL -->
+<div id="cfgModal" class="modal">
+  <div class="cfg-box">
+    <h3 style="margin-top:0;color:#0f4c81">⚙️ Cài đặt kết nối Google Sheets & Email</h3>
+    <p style="font-size:13px;color:#475569;line-height:1.5">Dùng chung đường dẫn <b>URL ứng dụng web (Web App URL)</b> từ Google Apps Script với các phiếu SPR-1525 trước đó. Hệ thống sẽ tự lọc riêng phiếu <b>PEF ボウル (A/B BOWL TYPE)</b> trong Kho phiếu.</p>
+    <div class="fld" style="margin-bottom:12px">
+      <label>Google Apps Script Web App URL *</label>
+      <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="color:#0f172a;font-size:13px">
+    </div>
+    <div class="fld" style="margin-bottom:16px">
+      <label>Email nhận bản PDF (để trống nếu dùng email mặc định trong Apps Script)</label>
+      <input id="cfgEmail" placeholder="VD: quanly@congty.com, kho@congty.com" style="color:#0f172a;font-size:13.5px">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn btn-prev" onclick="closeModal('cfgModal')">Hủy</button>
+      <button type="button" class="btn btn-st3" onclick="saveCfg()">💾 Lưu cài đặt & Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loader" class="loader">
+  <div class="loader-card" id="loaderMsg">⏳ Đang đồng bộ dữ liệu...</div>
+</div>
+
+<div id="print-area"></div>
+<div id="pdf-stage"></div>
+
+<script>
+const CFG_KEY = "spr1525_cloud_cfg_v1";
+const RECS_KEY = "spr1525_pef_bowl_cloud_records_v1";
+const TRASH_KEY = "spr1525_pef_bowl_cloud_records_v1_trash";
+const CUR_KEY = "spr1525_pef_bowl_cloud_cur_v1";
+const SHEET_TYPE = "PEF_BOWL";
+const MAX_U = 6;
+const WORKER_COLORS = ["#1d4ed8","#7c3aed","#c2410c","#be123c","#0f766e","#a16207","#4338ca","#9d174d","#0369a1","#6d28d9"];
+
+const STEPS = [
+  { no:"2", group:"asm", jp:"作業前点検", vi:"Kiểm tra trước khi tác nghiệp", items:[
+    { id:"s2_1", n:"①", jp:["- トルクレンチ(№ {p1})の作業前点検を行ったか。"], vi:["Đã kiểm tra trước khi sử dụng Cần gặt (№ {p1}) chưa"], p:[{k:"p1",l:"Cần gặt №",ph:"VD: V318"}] },
+    { id:"s2_2", n:"②", jp:["- トルクレンチ(№ {p1})の作業前点検を行ったか。"], vi:["Đã kiểm tra trước khi sử dụng Cần gặt (№ {p1}) chưa"], p:[{k:"p1",l:"Cần gặt №",ph:"VD: V217"}] }
+  ]},
+  { no:"3", group:"asm", jp:"前処理", vi:"XỬ LÝ TRƯỚC LẮP RÁP", items:[
+    {
+      id:"s3_1", n:"①", perUnitBlue:true,
+      blueLabel:"Ô xanh",
+      bluePlaceholder:"Nhập trước...",
+      jp:[
+        "圧電素子・ダミーバネの外観確認、リード線ツイスト作業 【 !!種類が正しいか (SR-{p1})!! 】",
+        "（ヨリ線機の設定は正しく規定回転数か）"
+      ],
+      vi:[
+        "Kiểm tra ngoại quan bộ điện áp, miếng gốm, thực hiện quấn dây điện 【!!Kiểm tra loại hình điện áp (SR-{p1})!!】",
+        "（Cài đặt máy quấn dây, số vòng quay đã cài đặt đúng chưa.）"
+      ],
+      p:[{k:"p1",l:"SR-",ph:"VD: 01"}]
+    },
+    {
+      id:"s3_2", n:"②",
+      jp:["- 組合せ確認（トップスプリング・アルミシム・押さえ金具）"],
+      vi:["Kiểm tra lắp ghép (TOPSPRING . ALUMISHIM . SPRING CLAMP)"],
+      p:[]
+    }
+  ]},
+  { no:"4", group:"asm", jp:"組立", vi:"LẮP RÁP", items:[
+    {
+      id:"s4_0", n:"", isRefRow:true, badgeLabel:"Tài liệu tham khảo",
+      jp:["使用参考資料 （ {p1} ）"],
+      vi:["Sử dụng tài liệu tham khảo（ {p1} ） để lắp ráp"],
+      p:[{k:"p1",l:"Tài liệu tham khảo",ph:"VD: DOC-102"}]
+    },
+    {
+      id:"s4_1", n:"①",
+      jp:[
+        "- ゴム脚、リード線、圧電素子、ダミーバネを正しい位置・向きに取り付けたか",
+        "圧電素子・ダミーバネを既定のトルクで締付け、ボルトに黄マーク（・）をしたか"
+      ],
+      vi:[
+        "Kiểm tra hướng lắp, vị trí bộ điện áp, miếng gốm, dây điện và chân cao su",
+        "Siết chặt bộ điện áp và miếng gốm theo lực quy định, sau đó chấm mực vàng đầu bulong"
+      ],
+      p:[]
+    },
+    {
+      id:"s4_2", n:"②",
+      jp:["- リード線を結束し、圧着工具でカシメて結線する（リード線、素子）　TOP を取り付けるまで作業する"],
+      vi:["Buộc dây điện, siết chặt dây bằng dụng cụ (Dây điện, bộ điện áp). Thực hiện đến khâu lắp TOP"],
+      p:[]
+    },
+    {
+      id:"s4_3", n:"③",
+      jp:["- 治具に取り付けて位置決め確認、治具とトッププレートのウキが無い事"],
+      vi:["Lắp vào khung, sau đó kiểm tra vị trí các bộ phận, Không có khe hở giữa TOP và khung"],
+      p:[]
+    },
+    {
+      id:"s4_4", n:"④",
+      jp:["- ワッシャーの数量、種類を確認"],
+      vi:["Kiểm tra số lượng, loại hình long đền"],
+      p:[]
+    },
+    {
+      id:"s4_5", n:"⑤",
+      jp:["- トルクレンチで既定のトルクに締付け、ボルトに黄マーク（・）をしたか"],
+      vi:["Siết bằng cần gặt theo lực siết quy định, sau đó chấm mực vàng đầu bulong"],
+      p:[]
+    },
+    {
+      id:"s4_6", n:"⑥",
+      jp:["- 治具から外し既定の高さである事を確認したか ※高さが合わない場合は調整する"],
+      vi:["Sau khi tháo ra khỏi khung, xác nhận lại Độ cao đạt theo quy định. Nếu chưa đạt thì điều chỉnh lại"],
+      p:[]
+    },
+    {
+      id:"s4_7", n:"⑦",
+      jp:["- カバーにブランド銘板、ECO、JPF、E、各ステッカーは正しく貼っているか"],
+      vi:["Tem thương hiệu, tem ECO, JPF, E và tem tên hàng đã dán đúng chưa"],
+      p:[]
+    }
+  ]},
+  { no:"5", group:"ins", jp:"検査", vi:"KIỂM TRA", items:[
+    { id:"s5_1", n:"①", jp:["- トルクレンチビットに白インクを付けボルトの締付け確認をし、合いマーク（黄）をしたか"], vi:["Kiểm tra lại lực siết bulong bằng mực màu trắng, sau đó vạch mực màu vàng"], p:[] },
+    { id:"s5_2", n:"②", jp:["- 組立構成（チェック）、合いマーク（黄）、カバー取付は正しいか（図面、再検査表に基づき確認）"], vi:["Kiểm tra Cấu trúc lắp, Mực vạch bulong, lắp nắp đúng chưa (Kiểm tra dựa theo bản vẽ và bảng kiểm tra lại ngoại quan)"], p:[] },
+    { id:"s5_3", n:"③", jp:["- 検査機器、ダミーワークは指定の物か"], vi:["Máy sử dụng kiểm tra và mẫu test có đúng chỉ định không"], p:[] },
+    { id:"s5_4", n:"④", jp:["- 動作確認"], vi:["Kiểm tra hoạt động"], p:[] },
+    { id:"s5_5", n:"⑤", jp:["- 検査成績書に基づき検査を行ったか"], vi:["Thực hiện kiểm tra dựa theo phiếu báo cáo kết quả kiểm tra"], p:[] },
+    { id:"s5_6", n:"⑥", jp:["- 製品銘板（型式、シリアル）は正しいか"], vi:["Kiểm tra loại hình, tem máy, SER No đúng chưa"], p:[] }
+  ]},
+  { no:"6", group:"pack", jp:"梱包", vi:"ĐÓNG GÓI", items:[
+    { id:"s6_1", n:"①", jp:["- 外箱看板とシリアルは正しいか"], vi:["Tem dán thùng và số SER No đúng chưa"], p:[] }
+  ]}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+let appCfg = { apiUrl: "", email: "" };
+let records = [];
+let trashRecords = [];
+let recView = "active";
+let S = null;
+let editUnlocked = false;
+
+function genId() {
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  return "PEFB-" + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+
+function emptySes2() {
+  return [{sd:"",st:"",ed:"",et:"",eq:""},{sd:"",st:"",ed:"",et:"",eq:""}];
+}
+
+function freshRecord() {
+  const it = {};
+  STEPS.forEach(s => s.items.forEach(x => {
+    it[x.id] = { p:{}, top:["","","","","",""], c:[0,0,0,0,0,0], w:["","","","","",""] };
+  }));
+  return {
+    id: genId(),
+    sheetType: SHEET_TYPE,
+    status: "draft",
+    locked: false,
+    updatedAt: "",
+    u: 6,
+    h: { ser:"", dwg:"", mod:"", qty:"", inv:"", shipDate:"" },
+    s1: { cd:"", vr:"", tcd:"", tvr:"" },
+    asmSes: emptySes2(),
+    insSes: emptySes2(),
+    f: { a:"", b:"", c:"", g1:"", t1:"", g2:"", t2:"", gIns:"", tIns:"", g3:"", t3:"" },
+    it: it
+  };
+}
+
+function isThisSheet(raw) {
+  if (!raw || typeof raw !== "object") return false;
+  return raw.sheetType === SHEET_TYPE || String(raw.id || "").indexOf("PEFB-") === 0;
+}
+
+function normalizeRecord(raw) {
+  const base = freshRecord();
+  if (!raw || typeof raw !== "object") return base;
+  const r = Object.assign(base, raw);
+  r.sheetType = SHEET_TYPE;
+  r.h = Object.assign(base.h, raw.h || {});
+  r.s1 = Object.assign(base.s1, raw.s1 || {});
+  r.f = Object.assign(base.f, raw.f || {});
+  if (!Array.isArray(r.asmSes) || r.asmSes.length < 2) r.asmSes = emptySes2();
+  if (!Array.isArray(r.insSes) || r.insSes.length < 2) r.insSes = emptySes2();
+  if (r.status === "executed") r.status = "assembled";
+  r.locked = typeof raw.locked === "boolean" ? raw.locked : (r.status === "approved" || r.status === "inspected");
+  if (!r.it || typeof r.it !== "object") r.it = base.it;
+  STEPS.forEach(s => s.items.forEach(x => {
+    if (!r.it[x.id]) r.it[x.id] = { p:{}, top:["","","","","",""], c:[0,0,0,0,0,0], w:["","","","","",""] };
+    if (!Array.isArray(r.it[x.id].top) || r.it[x.id].top.length < 6) r.it[x.id].top = ["","","","","",""];
+  }));
+  if (typeof raw.s4Ref === "string" && raw.s4Ref.trim() && !(r.it.s4_0.p && r.it.s4_0.p.p1)) {
+    r.it.s4_0.p.p1 = raw.s4Ref.trim();
+  }
+  return r;
+}
+
+function showLoader(msg) {
+  $("loaderMsg").textContent = msg || "⏳ Đang xử lý...";
+  $("loader").classList.add("open");
+}
+function hideLoader() { $("loader").classList.remove("open"); }
+function closeModal(id) { $(id).classList.remove("open"); }
+
+function loadLocal() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+    if (c) appCfg = Object.assign(appCfg, c);
+  } catch(e){}
+  try {
+    const r = JSON.parse(localStorage.getItem(RECS_KEY) || "[]");
+    if (Array.isArray(r)) records = r.filter(isThisSheet).map(normalizeRecord);
+  } catch(e){}
+  try {
+    const tr = JSON.parse(localStorage.getItem(TRASH_KEY) || "[]");
+    if (Array.isArray(tr)) trashRecords = tr.filter(isThisSheet).map(normalizeRecord);
+  } catch(e){}
+  try {
+    const cur = JSON.parse(localStorage.getItem(CUR_KEY) || "null");
+    if (cur && cur.it) S = normalizeRecord(cur);
+  } catch(e){}
+  if (!S) S = freshRecord();
+  updateCloudBadge();
+}
+
+function saveLocalCur() {
+  try { localStorage.setItem(CUR_KEY, JSON.stringify(S)); } catch(e){}
+}
+function upsertLocalList(rec) {
+  const idx = records.findIndex(x => String(x.id) === String(rec.id));
+  const clone = JSON.parse(JSON.stringify(rec));
+  if (idx >= 0) records[idx] = clone;
+  else records.unshift(clone);
+  try { localStorage.setItem(RECS_KEY, JSON.stringify(records)); } catch(e){}
+  $("recCnt").textContent = records.length;
+  if($("recActiveCnt")) $("recActiveCnt").textContent = records.length;
+  if($("recTrashCnt")) $("recTrashCnt").textContent = trashRecords.length;
+}
+
+function updateCloudBadge() {
+  $("recCnt").textContent = records.length;
+  if($("recActiveCnt")) $("recActiveCnt").textContent = records.length;
+  if($("recTrashCnt")) $("recTrashCnt").textContent = trashRecords.length;
+  $("cloudBadge").innerHTML = appCfg.apiUrl
+    ? '<span style="color:#15803d;font-weight:700">● Đã kết nối Google Cloud</span>'
+    : '<span style="color:#b45309;font-weight:700">○ Chưa gắn link Apps Script (vào ⚙️ Cài đặt)</span>';
+}
+
+function openCfg() {
+  $("cfgUrl").value = appCfg.apiUrl || "";
+  $("cfgEmail").value = appCfg.email || "";
+  $("cfgModal").classList.add("open");
+}
+async function saveCfg() {
+  appCfg.apiUrl = $("cfgUrl").value.trim();
+  appCfg.email = $("cfgEmail").value.trim();
+  localStorage.setItem(CFG_KEY, JSON.stringify(appCfg));
+  updateCloudBadge();
+  closeModal("cfgModal");
+  if (appCfg.apiUrl) await syncFromCloud(true);
+}
+
+async function syncFromCloud(showAlert) {
+  if (!appCfg.apiUrl) {
+    if (showAlert) alert("Chưa cài đặt đường link Google Apps Script. Vui lòng bấm ⚙️ Cài đặt Cloud trước.");
+    return;
+  }
+  showLoader("⏳ Đang tải danh sách phiếu PEF ボウル từ Google Sheets...");
+  try {
+    const sep = appCfg.apiUrl.indexOf("?") >= 0 ? "&" : "?";
+    const res = await fetch(appCfg.apiUrl + sep + "sheetType=" + encodeURIComponent(SHEET_TYPE) + "&limit=300&t=" + Date.now());
+    const json = await res.json();
+    if (json && json.ok && Array.isArray(json.data)) {
+      records = json.data.reverse().filter(isThisSheet).map(normalizeRecord);
+      localStorage.setItem(RECS_KEY, JSON.stringify(records));
+      if (Array.isArray(json.trash)) {
+        trashRecords = json.trash.reverse().filter(isThisSheet).map(normalizeRecord);
+        localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords));
+      }
+      $("recCnt").textContent = records.length;
+  if($("recActiveCnt")) $("recActiveCnt").textContent = records.length;
+  if($("recTrashCnt")) $("recTrashCnt").textContent = trashRecords.length;
+      renderRecTable();
+      if (showAlert) setBanner("a-ok", "Đã đồng bộ thành công " + records.length + " phiếu PEF ボウル từ Google Sheets.");
+    } else {
+      throw new Error((json && json.error) || "Phản hồi không hợp lệ");
+    }
+  } catch (err) {
+    if (showAlert) alert("Không thể tải dữ liệu từ Google Sheets: " + err.message);
+  } finally {
+    hideLoader();
+  }
+}
+
+async function pushRecordToCloud(rec) {
+  const now = nowObj();
+  rec.sheetType = SHEET_TYPE;
+  rec.updatedAt = now.fd + " " + now.tm;
+  upsertLocalList(rec);
+  saveLocalCur();
+  if (!appCfg.apiUrl) return { ok: true, localOnly: true };
+  showLoader("⏳ Đang lưu phiếu lên Google Sheets...");
+  try {
+    const res = await fetch(appCfg.apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "save", record: rec })
+    });
+    const json = await res.json();
+    if (!json || !json.ok) throw new Error((json && json.error) || "Lỗi lưu Cloud");
+    if (json.updatedAt) {
+      rec.updatedAt = json.updatedAt;
+      upsertLocalList(rec);
+      saveLocalCur();
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  } finally {
+    hideLoader();
+  }
+}
+
+async function generateAndEmailPDF() {
+  if (!appCfg.apiUrl) {
+    setBanner("a-wait", "Phiếu đã được duyệt trên máy, nhưng chưa cài đặt URL Apps Script nên chưa thể gửi Email tự động. Bạn vẫn có thể bấm <b>In / Lưu PDF</b> thủ công.");
+    return;
+  }
+  if (typeof html2pdf === "undefined") {
+    alert("Không tải được thư viện tạo PDF (kiểm tra kết nối Internet). Bạn có thể dùng nút 'In / Lưu PDF' thủ công.");
+    return;
+  }
+  showLoader("📄 Đang tạo file PDF A4 & gửi về Email...");
+  const stage = $("pdf-stage");
+  stage.innerHTML = buildA4();
+  const pdfName = "SPR-1525_PEF_BOWL_" + (S.h.ser || S.id) + ".pdf";
+  try {
+    const opt = {
+      margin: 5,
+      filename: pdfName,
+      image: { type: "jpeg", quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+    };
+    const dataUri = await html2pdf().set(opt).from(stage.firstElementChild).outputPdf("datauristring");
+    const base64 = dataUri.split(",")[1];
+
+    const res = await fetch(appCfg.apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "send_pdf",
+        sheetType: SHEET_TYPE,
+        email: appCfg.email || "",
+        fileName: pdfName,
+        serNo: S.h.ser,
+        drawingNo: S.h.dwg,
+        modelType: S.h.mod,
+        invoiceNo: S.h.inv || "",
+        shipDate: fmtDateDMY(S.h.shipDate || ""),
+        pdfBase64: base64
+      })
+    });
+    const json = await res.json();
+    if (!json || !json.ok) throw new Error((json && json.error) || "Gửi mail thất bại");
+    setBanner("a-ok", "<strong>Hoàn tất!</strong> Phiếu PEF ボウル đã được duyệt, đồng bộ lên Google Sheets và <b>gửi file PDF về Email thành công</b>.");
+  } catch (err) {
+    setBanner("a-err", "Phiếu đã lưu lên Google Sheets, nhưng gửi Email gặp lỗi: " + esc(err.message) + ". Bạn có thể bấm nút <b>In / Lưu PDF</b> để xuất thủ công.");
+  } finally {
+    stage.innerHTML = "";
+    hideLoader();
+  }
+}
+
+function nowObj() {
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  return { fd: d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate()), tm: p(d.getHours())+":"+p(d.getMinutes()), st: String(d.getFullYear()).slice(-2)+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()) };
+}
+function nowAsmStart(i){ if (isFormLocked()) return; const o=nowObj(); $("asd"+i).value=o.fd; $("ast"+i).value=o.tm; chg(); }
+function nowAsmEnd(i){ if (isFormLocked()) return; const o=nowObj(); $("aed"+i).value=o.fd; $("aet"+i).value=o.tm; chg(); }
+function nowInsStart(i){ if (isFormLocked()) return; const o=nowObj(); $("isd"+i).value=o.fd; $("ist"+i).value=o.tm; chg(); }
+function nowInsEnd(i){ if (isFormLocked()) return; const o=nowObj(); $("ied"+i).value=o.fd; $("iet"+i).value=o.tm; chg(); }
+function nowSign(k){ if (isFormLocked()) return; $("sgt"+k).value=nowObj().st; chg(); }
+function onSign(k){ if (isFormLocked()) return; if($("sg"+k).value.trim() && !$("sgt"+k).value.trim()) $("sgt"+k).value=nowObj().st; chg(); }
+
+function buildWorkerColorMap() {
+  const map = {}; let idx = 0;
+  STEPS.forEach(st => st.items.forEach(it => {
+    const d = S.it[it.id];
+    for(let i=0;i<S.u;i++){
+      const name = (d.w[i]||"").trim().toUpperCase();
+      if(name && !map[name]){ map[name] = WORKER_COLORS[idx % WORKER_COLORS.length]; idx++; }
+    }
+  }));
+  return map;
+}
+
+function isCfl(uIdx, w5){
+  const v = (w5||"").trim().toUpperCase();
+  if(!v) return false;
+  const st4 = STEPS.find(x => x.no === "4");
+  return st4.items.some(x => (S.it[x.id].w[uIdx]||"").trim().toUpperCase() === v);
+}
+
+function renderRichText(line) {
+  return esc(line).replace(/!!([\s\S]*?)!!/g, '<span class="red-em">$1</span>');
+}
+
+function itemLabel(st, idx) {
+  const it = st.items[idx];
+  return it.badgeLabel ? it.badgeLabel : ("Mục " + it.n);
+}
+
+function findItemById(id) {
+  for (const s of STEPS) {
+    for (const it of s.items) {
+      if (it.id === id) return it;
+    }
+  }
+  return null;
+}
+
+function buildStepSection(st, cmap) {
+  const sec = document.createElement("section");
+  sec.className = "card st-" + st.no;
+  let warn = st.no === "5" ? '<span style="font-size:12px;color:#b91c1c;font-weight:700">⚠ Người lắp (Bước 4) không được kiểm tra (Bước 5) trên cùng con hàng</span>' : "";
+
+  let htm = "";
+  st.items.forEach((it, idx) => {
+    const d = S.it[it.id];
+    let cnt = 0; for(let i=0;i<S.u;i++) if(d.c[i]) cnt++;
+    const allDone = cnt === S.u;
+    let pHtm = "";
+    if(it.p.length){
+      pHtm = '<div class="pbox">' + it.p.map(p => '<div class="pgrp"><span>'+p.l+':</span><input id="p_'+it.id+'_'+p.k+'" value="'+esc(d.p[p.k])+'" placeholder="'+p.ph+'" oninput="uP(\''+it.id+'\',\''+p.k+'\',this.value)"></div>').join("") + '</div>';
+    }
+    let blueHint = it.perUnitBlue
+      ? '<div class="blue-hint">🟦 Bắt buộc nhập <b>ô màu xanh</b> của từng con hàng trước khi bấm tích check (レ) ở bên dưới.</div>'
+      : '';
+    let uHtm = '<div class="ugrid">';
+    for(let i=0;i<MAX_U;i++){
+      const dis = i >= S.u, chk = !!d.c[i], wv = d.w[i]||"", cfl = !dis && st.no==="5" && isCfl(i, wv);
+      const wColor = cmap[wv.trim().toUpperCase()] || "#0f172a";
+      const topVal = (d.top && d.top[i]) ? d.top[i] : "";
+      const hasTop = !it.perUnitBlue || !!topVal.trim();
+      let topHtml = "";
+      if (it.perUnitBlue) {
+        topHtml = '<div class="blue-box-wrap">'
+          + '<span>' + (it.blueLabel || "Ô xanh") + ' Con ' + (i+1) + ' *</span>'
+          + '<input id="tp_'+it.id+'_'+i+'" class="blue-inp" value="'+esc(topVal)+'" placeholder="'+(it.bluePlaceholder||"Nhập trước...")+'" oninput="uTop(\''+it.id+'\','+i+',this.value)">'
+          + '</div>';
+      }
+      const btnClass = "cbtn " + (chk ? "chk" : (!hasTop ? "need-blue" : ""));
+      const btnLabel = chk ? "レ Đã check" : (!hasTop ? "↑ Nhập ô xanh" : "Con " + (i+1));
+      uHtm += '<div class="ucell '+(dis?'dis ':'')+(cfl?'cfl':'')+'" id="cl_'+it.id+'_'+i+'">'
+        + topHtml
+        + '<button type="button" id="ck_'+it.id+'_'+i+'" class="'+btnClass+'" onclick="tC(\''+it.id+'\','+i+')">'+btnLabel+'</button>'
+        + '<input id="wk_'+it.id+'_'+i+'" class="winp" style="color:'+wColor+'" value="'+esc(wv)+'" placeholder="Người '+(i+1)+'" oninput="uW(\''+it.id+'\','+i+',this.value)">'
+        + (cfl ? '<div class="cfl-t">Trùng người lắp!</div>' : '')
+        + '</div>';
+    }
+    uHtm += '</div>';
+    htm += '<div class="citem '+(allDone?'done':'')+'">'
+      + '<div class="dbox"><div class="dh"><span class="nbdg">'+itemLabel(st, idx)+'</span><span class="pill">'+(allDone?'✔ Đã check đủ':'Đã tích '+cnt+'/'+S.u+' con')+'</span></div>'
+      + '<div class="jpt">'+it.jp.map(renderRichText).join("<br>")+'</div><div class="vit">'+it.vi.map(renderRichText).join("<br>")+'</div></div>'
+      + pHtm + blueHint + uHtm + '</div>';
+  });
+  sec.innerHTML = '<div class="ch"><div class="ct"><span class="bdg">Công đoạn '+st.no+'</span> '+st.jp+' — '+st.vi+'</div>'+warn+'</div>'
+    + '<div class="qbar"><span>Ký tên nhanh cả công đoạn '+st.no+':</span><input id="qw_'+st.no+'" placeholder="VD: ANH"><button type="button" class="bsm" onclick="qW(\''+st.no+'\')">Áp dụng</button></div>'
+    + htm;
+  return sec;
+}
+
+function renderSteps(){
+  const cmap = buildWorkerColorMap();
+  const asmBox = $("dynAsmSteps"), insBox = $("dynInsStep"), packBox = $("dynPackStep");
+  asmBox.innerHTML = ""; insBox.innerHTML = ""; packBox.innerHTML = "";
+  STEPS.forEach(st => {
+    const sec = buildStepSection(st, cmap);
+    if (st.group === "asm") asmBox.appendChild(sec);
+    else if (st.group === "ins") insBox.appendChild(sec);
+    else packBox.appendChild(sec);
+  });
+  applyLockToMainDOM(isFormLocked());
+}
+
+function setU(n){ if (isFormLocked()) return; S.u=n; document.querySelectorAll(".ubtn").forEach(b=>b.classList.toggle("act",+b.dataset.c===n)); renderSteps(); saveLocalCur(); }
+function uP(id,k,v){ if (isFormLocked()) return; S.it[id].p[k]=v; const el=$("p_"+id+"_"+k); if(el && v.trim()) el.classList.remove("miss"); saveLocalCur(); }
+
+function uTop(id,i,v){
+  if (isFormLocked()) return;
+  if (!Array.isArray(S.it[id].top)) S.it[id].top = ["","","","","",""];
+  S.it[id].top[i] = v;
+  const tpEl = $("tp_"+id+"_"+i);
+  const ckEl = $("ck_"+id+"_"+i);
+  const hasVal = !!v.trim();
+  if (tpEl) tpEl.classList.toggle("miss", false);
+  if (!hasVal && S.it[id].c[i]) {
+    S.it[id].c[i] = 0;
+  }
+  if (ckEl) {
+    const chk = !!S.it[id].c[i];
+    ckEl.className = "cbtn " + (chk ? "chk" : (!hasVal ? "need-blue" : ""));
+    ckEl.textContent = chk ? "レ Đã check" : (!hasVal ? "↑ Nhập ô xanh" : "Con " + (i+1));
+  }
+  saveLocalCur();
+}
+
+function tC(id,i){
+  if (isFormLocked()) return;
+  const it = findItemById(id);
+  if (it && it.perUnitBlue && !S.it[id].c[i]) {
+    const topVal = (S.it[id].top && S.it[id].top[i]) ? S.it[id].top[i].trim() : "";
+    if (!topVal) {
+      const tpEl = $("tp_"+id+"_"+i);
+      if (tpEl) {
+        tpEl.classList.add("miss");
+        tpEl.focus();
+      }
+      setBanner("a-wait", "⚠ <b>Mục 3-① (Con " + (i+1) + "):</b> Vui lòng nhập <b>ô màu xanh</b> của Con " + (i+1) + " trước khi bấm tích check (レ) ở dưới.");
+      return;
+    }
+  }
+  S.it[id].c[i]=S.it[id].c[i]?0:1;
+  renderSteps();
+  saveLocalCur();
+}
+
+function uW(id,i,v){
+  if (isFormLocked()) return;
+  S.it[id].w[i]=v.toUpperCase();
+  const cmap = buildWorkerColorMap();
+  const el = $("wk_"+id+"_"+i);
+  if(el){ el.style.color = cmap[v.trim().toUpperCase()] || "#0f172a"; if(v.trim()) el.classList.remove("miss"); }
+  saveLocalCur();
+}
+function qW(no){
+  if (isFormLocked()) return;
+  const v = ($("qw_"+no).value||"").trim().toUpperCase();
+  if(!v) return;
+  STEPS.find(s=>s.no===no).items.forEach(it=>{
+    for(let i=0;i<S.u;i++) S.it[it.id].w[i]=v;
+  });
+  renderSteps(); saveLocalCur();
+}
+
+function syncFromDOM(){
+  S.h={ser:$("serNo").value, dwg:$("drawingNo").value, mod:$("modelType").value, qty:$("totalQty").value, inv:$("invoiceNoInp").value.trim().toUpperCase(), shipDate:$("shipDateInp").value};
+  S.s1={
+    cd:$("s1Code").value, vr:$("s1Ver").value.toUpperCase(),
+    tcd:$("s1tCode").value, tvr:$("s1tVer").value.toUpperCase()
+  };
+  for(let i=0;i<2;i++){
+    S.asmSes[i]={sd:$("asd"+i).value, st:$("ast"+i).value, ed:$("aed"+i).value, et:$("aet"+i).value, eq:$("aeq"+i).value};
+    S.insSes[i]={sd:$("isd"+i).value, st:$("ist"+i).value, ed:$("ied"+i).value, et:$("iet"+i).value, eq:$("ieq"+i).value};
+  }
+  S.f={
+    a:$("nA").value, b:$("nB").value, c:$("nC").value,
+    g1:$("sg1").value.toUpperCase(), t1:$("sgt1").value,
+    g2:$("sg2").value.toUpperCase(), t2:$("sgt2").value,
+    gIns:$("sgIns").value.toUpperCase(), tIns:$("sgtIns").value,
+    g3:$("sg3").value.toUpperCase(), t3:$("sgt3").value
+  };
+}
+function syncToDOM(){
+  $("serNo").value=S.h.ser; $("drawingNo").value=S.h.dwg; $("modelType").value=S.h.mod; $("totalQty").value=S.h.qty; $("invoiceNoInp").value=S.h.inv||""; $("shipDateInp").value=S.h.shipDate||"";
+  $("s1Code").value=S.s1.cd; $("s1Ver").value=S.s1.vr;
+  $("s1tCode").value=S.s1.tcd||""; $("s1tVer").value=S.s1.tvr||"";
+  for(let i=0;i<2;i++){
+    $("asd"+i).value=S.asmSes[i].sd; $("ast"+i).value=S.asmSes[i].st; $("aed"+i).value=S.asmSes[i].ed; $("aet"+i).value=S.asmSes[i].et; $("aeq"+i).value=S.asmSes[i].eq;
+    $("isd"+i).value=S.insSes[i].sd; $("ist"+i).value=S.insSes[i].st; $("ied"+i).value=S.insSes[i].ed; $("iet"+i).value=S.insSes[i].et; $("ieq"+i).value=S.insSes[i].eq;
+  }
+  $("nA").value=S.f.a; $("nB").value=S.f.b; $("nC").value=S.f.c;
+  $("sg1").value=S.f.g1; $("sgt1").value=S.f.t1;
+  $("sg2").value=S.f.g2; $("sgt2").value=S.f.t2;
+  $("sgIns").value=S.f.gIns; $("sgtIns").value=S.f.tIns;
+  $("sg3").value=S.f.g3; $("sgt3").value=S.f.t3;
+  document.querySelectorAll(".ubtn").forEach(b=>b.classList.toggle("act",+b.dataset.c===S.u));
+  updateStatusUI();
+}
+function chg(){ if (isFormLocked()) return; syncFromDOM(); document.querySelectorAll(".miss").forEach(e=>{ if(e.tagName==="INPUT" && e.value.trim()) e.classList.remove("miss"); }); saveLocalCur(); }
+
+function setBanner(cls, html){
+  const b = $("stBox");
+  b.className = "alert " + cls;
+  b.innerHTML = html;
+}
+
+function statusMeta(st) {
+  if (st === "issued") return { cls:"st-issued", txt:"GĐ 1: Chờ lắp ráp" };
+  if (st === "assembled" || st === "executed") return { cls:"st-assembled", txt:"GĐ 2: Chờ kiểm tra" };
+  if (st === "inspected") return { cls:"st-inspected", txt:"GĐ 3: Chờ xác nhận" };
+  if (st === "approved") return { cls:"st-approved", txt:"GĐ 4: Đã duyệt" };
+  return { cls:"st-draft", txt:"Bản nháp" };
+}
+
+function isFormLocked() {
+  if (!S) return false;
+  if (S.status === "approved") return !editUnlocked;
+  return !!S.locked;
+}
+
+function applyLockToMainDOM(locked) {
+  const mainEl = document.querySelector("main.wrap");
+  if (!mainEl) return;
+  mainEl.classList.toggle("form-locked", !!locked);
+  mainEl.querySelectorAll("input, select, textarea, button").forEach(el => {
+    if (el.closest(".wf-bar")) return;
+    el.disabled = !!locked;
+  });
+}
+
+function updateStatusUI() {
+  $("curIdLabel").textContent = "Phiếu: " + (S.h.ser ? S.h.ser + " (" + S.id + ")" : S.id);
+  const m = statusMeta(S.status);
+  const pill = $("curStatusPill");
+  pill.className = "st-pill " + m.cls;
+  pill.textContent = m.txt;
+
+  const isLocked = isFormLocked();
+  const lpill = $("lockStatusPill");
+  if (lpill) {
+    lpill.className = "lock-pill " + (isLocked ? "lk-on" : "lk-off");
+    lpill.textContent = isLocked ? "🔒 Đang khóa (Chỉ xem)" : "🔓 Đang mở";
+  }
+
+  const btnLock = $("btnToggleLock");
+  if (btnLock) {
+    if (isLocked) {
+      btnLock.className = "btn btn-warn wf-keep";
+      btnLock.textContent = "🔓 Mở khóa sửa";
+    } else {
+      btnLock.className = "btn btn-lock wf-keep";
+      btnLock.textContent = S.status === "approved" ? "🔒 Khóa lại" : "🔒 Khóa phiếu";
+    }
+  }
+
+  const btnDraft = $("btnSaveDraft");
+  if (btnDraft) {
+    btnDraft.style.display = S.status === "draft" ? "inline-flex" : "none";
+    btnDraft.disabled = isLocked;
+  }
+  const btnDel = $("btnDelDraft");
+  if (btnDel) {
+    btnDel.style.display = (S.status === "draft" && !isLocked) ? "inline-flex" : "none";
+  }
+
+  $("btnPrn").disabled = !(S.status === "inspected" || S.status === "approved");
+  $("mPrn").disabled = $("btnPrn").disabled;
+  $("btnStage3").textContent = S.status === "approved" ? "✅ Lưu sửa & Gửi lại PDF" : "✅ 4. Duyệt & Gửi PDF về Mail";
+
+  applyLockToMainDOM(isLocked);
+}
+
+async function toggleLockForm() {
+  if (isFormLocked()) {
+    const msg = S.status === "approved"
+      ? "Mở khóa để chỉnh sửa lại phiếu ĐÃ DUYỆT này? Sau khi sửa xong, hãy bấm 'Lưu sửa & Gửi lại PDF' để cập nhật và khóa lại."
+      : (S.status === "draft"
+        ? "Mở khóa phiếu nháp này để tiếp tục chỉnh sửa?"
+        : "Mở khóa phiếu này để tiếp tục nhập / chỉnh sửa?");
+    if (!confirm(msg)) return;
+    editUnlocked = true;
+    S.locked = false;
+    saveLocalCur();
+    updateStatusUI();
+    setBanner("a-wait", "🔓 Đã mở khóa chỉnh sửa phiếu <b>" + esc(S.h.ser || S.id) + "</b>. Khi làm xong, nhớ bấm <b>🔒 Khóa phiếu</b> (hoặc duyệt) để tránh sửa nhầm.");
+  } else {
+    syncFromDOM();
+    S.locked = true;
+    editUnlocked = false;
+    const savedInList = records.some(x => String(x.id) === String(S.id));
+    if (S.status === "approved") {
+      saveLocalCur();
+      updateStatusUI();
+      setBanner("a-info", "🔒 Đã khóa lại phiếu <b>" + esc(S.h.ser || S.id) + "</b> (chỉ xem / in PDF).");
+    } else if (S.status !== "draft" || savedInList) {
+      const r = await pushRecordToCloud(S);
+      updateStatusUI();
+      if (r.ok) {
+        setBanner("a-info", "🔒 Đã khóa phiếu <b>" + esc(S.h.ser || S.id) + "</b> để tránh sửa nhầm" + (r.localOnly ? " (lưu trên máy)." : " (đã đồng bộ Google Sheets)."));
+      } else {
+        setBanner("a-err", "🔒 Đã khóa trên máy nhưng lỗi đồng bộ Google Sheets: " + esc(r.error));
+      }
+    } else {
+      saveLocalCur();
+      updateStatusUI();
+      setBanner("a-info", "🔒 Đã khóa tạm bản nháp trên máy để tránh chạm nhầm. Bấm <b>🔓 Mở khóa sửa</b> khi cần chỉnh tiếp.");
+    }
+  }
+}
+
+function unlockForEdit() {
+  if (isFormLocked()) toggleLockForm();
+}
+
+async function submitDraft() {
+  if (isFormLocked()) return;
+  if (S.status !== "draft") {
+    alert("Phiếu đã qua bước Phát hành nên không lưu ngược về Bản nháp.");
+    return;
+  }
+  syncFromDOM();
+  S.locked = false;
+  const r = await pushRecordToCloud(S);
+  updateStatusUI();
+  if (r.ok) {
+    setBanner("a-ok", "💾 Đã lưu bản nháp <b>" + esc(S.id) + "</b> vào <b>📂 Kho phiếu</b>" + (r.localOnly ? " (trên máy)." : " và Google Sheets."));
+  } else {
+    setBanner("a-err", "Đã lưu nháp trên máy nhưng lỗi đồng bộ Google Sheets: " + esc(r.error));
+  }
+}
+
+function clearMiss(){ document.querySelectorAll(".miss").forEach(e=>e.classList.remove("miss")); }
+
+function reqField(id, lbl, err, firstRef) {
+  const el = $(id);
+  if (!el || !el.value.trim()) {
+    err.push(lbl);
+    if (el) { el.classList.add("miss"); if (!firstRef.el) firstRef.el = el; }
+  }
+}
+
+function validateStageGroupSteps(groupName, err, firstRef) {
+  let cflFound = false;
+  STEPS.filter(s => s.group === groupName).forEach(st => {
+    st.items.forEach((it, idx) => {
+      const d = S.it[it.id];
+      const lbl = itemLabel(st, idx);
+      it.p.forEach(p => {
+        if (!(d.p[p.k]||"").trim()) {
+          err.push("CĐ "+st.no+" ("+lbl+"): Thiếu "+p.l);
+          const e = $("p_"+it.id+"_"+p.k);
+          if (e) { e.classList.add("miss"); if (!firstRef.el) firstRef.el = e; }
+        }
+      });
+      for (let i=0;i<S.u;i++) {
+        if (it.perUnitBlue && !(d.top && d.top[i] && d.top[i].trim())) {
+          err.push("CĐ "+st.no+" ("+lbl+"): Thiếu ô màu xanh Con "+(i+1));
+          const e = $("tp_"+it.id+"_"+i);
+          if (e) { e.classList.add("miss"); if (!firstRef.el) firstRef.el = e; }
+        }
+        if (!d.c[i]) {
+          err.push("CĐ "+st.no+" ("+lbl+"): Chưa tích Con "+(i+1));
+          const e = $("ck_"+it.id+"_"+i);
+          if (e) { e.classList.add("miss"); if (!firstRef.el) firstRef.el = e; }
+        }
+        if (!(d.w[i]||"").trim()) {
+          err.push("CĐ "+st.no+" ("+lbl+"): Thiếu tên Con "+(i+1));
+          const e = $("wk_"+it.id+"_"+i);
+          if (e) { e.classList.add("miss"); if (!firstRef.el) firstRef.el = e; }
+        }
+        if (st.no === "5" && isCfl(i, d.w[i])) {
+          cflFound = true;
+          const e = $("wk_"+it.id+"_"+i);
+          if (e && !firstRef.el) firstRef.el = e;
+        }
+      }
+    });
+  });
+  if (cflFound) err.unshift("VI PHẠM: Người lắp (CĐ 4) trùng người kiểm tra (CĐ 5) trên cùng con hàng!");
+}
+
+function validateSessionPair(prefix, label, arr, err, firstRef) {
+  reqField(prefix+"sd0", "Ngày BĐ "+label+" Ca 1", err, firstRef);
+  reqField(prefix+"st0", "Giờ BĐ "+label+" Ca 1", err, firstRef);
+  reqField(prefix+"ed0", "Ngày KT "+label+" Ca 1", err, firstRef);
+  reqField(prefix+"et0", "Giờ KT "+label+" Ca 1", err, firstRef);
+  reqField(prefix+"eq0", "Số lượng "+label+" Ca 1", err, firstRef);
+  const s1 = arr[1];
+  if (s1.sd.trim()||s1.st.trim()||s1.ed.trim()||s1.et.trim()||s1.eq.trim()) {
+    reqField(prefix+"sd1", "Ngày BĐ "+label+" Ca 2", err, firstRef);
+    reqField(prefix+"st1", "Giờ BĐ "+label+" Ca 2", err, firstRef);
+    reqField(prefix+"ed1", "Ngày KT "+label+" Ca 2", err, firstRef);
+    reqField(prefix+"et1", "Giờ KT "+label+" Ca 2", err, firstRef);
+    reqField(prefix+"eq1", "Số lượng "+label+" Ca 2", err, firstRef);
+  }
+}
+
+function validateIssuer(err, firstRef) {
+  reqField("sg1", "Tên người Phát hành", err, firstRef);
+  reqField("sgt1", "Thời gian Phát hành", err, firstRef);
+}
+
+function validateAssembly(err, firstRef) {
+  reqField("serNo", "SER No", err, firstRef);
+  reqField("drawingNo", "Mã bản vẽ", err, firstRef);
+  reqField("modelType", "Loại hình", err, firstRef);
+  reqField("totalQty", "Số lượng lô", err, firstRef);
+  reqField("s1Code", "Xác nhận NVL (1-①)", err, firstRef);
+  reqField("s1Ver", "Đối chiếu NVL (1-①)", err, firstRef);
+  reqField("s1tCode", "Xác nhận CCDC (1-②)", err, firstRef);
+  reqField("s1tVer", "Đối chiếu CCDC (1-②)", err, firstRef);
+  validateSessionPair("a", "Lắp ráp", S.asmSes, err, firstRef);
+  validateStageGroupSteps("asm", err, firstRef);
+  reqField("sg2", "Tên Người lắp ráp", err, firstRef);
+  reqField("sgt2", "Thời gian ký Người lắp ráp", err, firstRef);
+}
+
+function validateInspection(err, firstRef) {
+  validateSessionPair("i", "Kiểm tra", S.insSes, err, firstRef);
+  validateStageGroupSteps("ins", err, firstRef);
+  reqField("sgIns", "Tên Người kiểm tra", err, firstRef);
+  reqField("sgtIns", "Thời gian ký Người kiểm tra", err, firstRef);
+}
+
+function showValidationErrors(title, err, firstEl) {
+  setBanner("a-err", "<strong>" + title + " (" + err.length + " mục):</strong><ul style='margin:5px 0 0 18px;padding:0'>" + err.slice(0,6).map(x=>"<li>"+esc(x)+"</li>").join("") + (err.length>6?"<li>...và "+(err.length-6)+" mục khác (tô đỏ).</li>":"") + "</ul>");
+  if (firstEl) firstEl.scrollIntoView({behavior:"smooth",block:"center"});
+  else window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// GIAI ĐOẠN 1: CHỈ CẦN KÝ TÊN PHÁT HÀNH
+async function submitStage1() {
+  if (isFormLocked()) return;
+  syncFromDOM(); clearMiss();
+  const err = [], firstRef = { el: null };
+  validateIssuer(err, firstRef);
+  if (err.length) return showValidationErrors("Chưa thể Phát hành — vui lòng ký tên phát hành", err, firstRef.el);
+
+  if (S.status === "draft") S.status = "issued";
+  const r = await pushRecordToCloud(S);
+  updateStatusUI();
+  if (r.ok) {
+    setBanner("a-ok", "<strong>Đã phát hành phiếu " + esc(S.id) + "!</strong> Người lắp ráp có thể mở iPad → vào <b>📂 Kho phiếu</b> để chọn phiếu này, nhập SER No/Mã bản vẽ và tiến hành lắp ráp.");
+  } else {
+    setBanner("a-err", "Đã lưu tạm trên máy nhưng lỗi đồng bộ Google Sheets: " + esc(r.error));
+  }
+}
+
+// GIAI ĐOẠN 2: HOÀN THÀNH LẮP RÁP (NGAY SAU CÔNG ĐOẠN 4)
+async function submitStage2() {
+  if (isFormLocked()) return;
+  syncFromDOM(); clearMiss();
+  const err = [], firstRef = { el: null };
+  validateIssuer(err, firstRef);
+  validateAssembly(err, firstRef);
+  if (err.length) return showValidationErrors("Chưa thể Hoàn thành lắp ráp — còn thiếu", err, firstRef.el);
+
+  if (S.status === "draft" || S.status === "issued") S.status = "assembled";
+  const r = await pushRecordToCloud(S);
+  updateStatusUI();
+  if (r.ok) {
+    setBanner("a-ok", "<strong>Đã hoàn thành lắp ráp phiếu " + esc(S.h.ser) + "!</strong> Phiếu đã chuyển sang trạng thái <b>GĐ 2: Chờ kiểm tra</b>. Bạn có thể chuyển sang làm lô khác.");
+    window.scrollTo({top:0,behavior:"smooth"});
+  } else {
+    setBanner("a-err", "Đã lưu tạm trên máy nhưng lỗi đồng bộ Google Sheets: " + esc(r.error));
+  }
+}
+
+// GIAI ĐOẠN 3: HOÀN THÀNH KIỂM TRA (NGAY SAU CÔNG ĐOẠN 5)
+async function submitStageInspect() {
+  if (isFormLocked()) return;
+  syncFromDOM(); clearMiss();
+  const err = [], firstRef = { el: null };
+  validateIssuer(err, firstRef);
+  validateAssembly(err, firstRef);
+  validateInspection(err, firstRef);
+  if (err.length) return showValidationErrors("Chưa thể Hoàn thành kiểm tra — còn thiếu", err, firstRef.el);
+
+  const prevStatus = S.status;
+  const prevLocked = S.locked;
+  if (S.status !== "approved") S.status = "inspected";
+  S.locked = true;
+  editUnlocked = false;
+  const r = await pushRecordToCloud(S);
+  if (!r.ok) {
+    S.status = prevStatus;
+    S.locked = prevLocked;
+    upsertLocalList(S);
+    saveLocalCur();
+    updateStatusUI();
+    setBanner("a-err", "Lỗi đồng bộ Google Sheets: " + esc(r.error) + " (phiếu chưa bị khóa).");
+    return;
+  }
+  updateStatusUI();
+  setBanner("a-ok", "<strong>🔒 Đã hoàn thành kiểm tra &amp; TỰ ĐỘNG KHÓA phiếu " + esc(S.h.ser) + "!</strong> Trạng thái: <b>GĐ 3: Chờ xác nhận</b>. Để nhập <b>Ngày xuất hàng, INVOICE NO</b> và ký <b>検印 Xác nhận</b>, bấm <b>🔓 Mở khóa sửa</b> ở thanh trạng thái.");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// GIAI ĐOẠN 4: DUYỆT & GỬI PDF VỀ MAIL
+async function submitStage3() {
+  if (isFormLocked()) return;
+  syncFromDOM(); clearMiss();
+  const err = [], firstRef = { el: null };
+  validateIssuer(err, firstRef);
+  validateAssembly(err, firstRef);
+  validateInspection(err, firstRef);
+  reqField("shipDateInp", "Ngày xuất hàng (出荷日)", err, firstRef);
+  reqField("invoiceNoInp", "INVOICE NO", err, firstRef);
+  validateStageGroupSteps("pack", err, firstRef);
+  reqField("sg3", "Tên Người xác nhận", err, firstRef);
+  reqField("sgt3", "Thời gian xác nhận", err, firstRef);
+  if (err.length) return showValidationErrors("Không thể Duyệt phiếu — còn thiếu", err, firstRef.el);
+
+  const prevStatus = S.status;
+  const prevLocked = S.locked;
+  S.status = "approved";
+  S.locked = true;
+  editUnlocked = false;
+  const r = await pushRecordToCloud(S);
+  if (!r.ok) {
+    S.status = prevStatus;
+    S.locked = prevLocked;
+    editUnlocked = (prevStatus === "approved");
+    upsertLocalList(S);
+    saveLocalCur();
+    updateStatusUI();
+    setBanner("a-err", "Lỗi đồng bộ Google Sheets: " + esc(r.error) + " (phiếu chưa bị khóa).");
+    return;
+  }
+  updateStatusUI();
+  await generateAndEmailPDF();
+}
+
+// KHO PHIẾU
+function openRecords() {
+  renderRecTable();
+  $("recModal").classList.add("open");
+  if (appCfg.apiUrl) syncFromCloud(false);
+}
+
+function switchRecTab(mode) {
+  recView = mode === "trash" ? "trash" : "active";
+  if ($("tabRecActive")) $("tabRecActive").classList.toggle("act", recView === "active");
+  if ($("tabRecTrash")) $("tabRecTrash").classList.toggle("act", recView === "trash");
+  renderRecTable();
+}
+
+function renderRecTable() {
+  const q = ($("recSearch").value || "").trim().toLowerCase();
+  const flt = $("recFilter").value;
+  const tb = $("recTbody");
+  if ($("recActiveCnt")) $("recActiveCnt").textContent = records.length;
+  if ($("recTrashCnt")) $("recTrashCnt").textContent = trashRecords.length;
+  if ($("recCnt")) $("recCnt").textContent = records.length;
+
+  const srcList = recView === "trash" ? trashRecords : records;
+  const list = srcList.filter(r => {
+    const st = r.status === "executed" ? "assembled" : (r.status || "draft");
+    if (flt !== "all" && st !== flt) return false;
+    if (!q) return true;
+    const hay = ((r.h && r.h.ser) + " " + (r.h && r.h.dwg) + " " + (r.h && r.h.mod) + " " + (r.h && r.h.inv) + " " + (r.f && r.f.g1) + " " + r.id).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+
+  if (!list.length) {
+    const emptyMsg = recView === "trash" ? "Thùng rác đang trống." : "Chưa có phiếu nào phù hợp.";
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:18px">' + emptyMsg + '</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = list.map(r => {
+    const m = statusMeta(r.status);
+    const isCur = recView === "active" && String(r.id) === String(S.id);
+    const stRaw = r.status === "executed" ? "assembled" : (r.status || "draft");
+    const isLk = (r.locked === true) || (stRaw === "approved") || (stRaw === "inspected" && typeof r.locked !== "boolean");
+    const lkTag = isLk ? ' <span title="Đang khóa chống sửa nhầm">🔒</span>' : '';
+    const invHtml = '<div style="font-size:11.5px"><b>' + esc((r.h && r.h.inv) || "-") + '</b><br>' + esc(fmtDateDMY((r.h && r.h.shipDate) || "") || "-") + '</div>';
+    const signs = (r.f.g1 || "-") + " / " + (r.f.g2 || "-") + " / " + (r.f.gIns || "-") + " / " + (r.f.g3 || "-");
+    const timeCell = recView === "trash" ? ('<span style="color:#b91c1c;font-weight:600">Xóa: ' + esc(r.deletedAt || "-") + '</span>') : esc(r.updatedAt || "-");
+    const actBtns = recView === "trash"
+      ? ('<button type="button" class="bsm bsm-rst" onclick="restoreRec(\'' + esc(r.id) + '\')">♻ Khôi phục</button>'
+        + '<button type="button" class="bsm bsm-del" onclick="deleteForeverRec(\'' + esc(r.id) + '\')">Xóa vĩnh viễn</button>')
+      : ('<button type="button" class="bsm" onclick="loadRecordById(\'' + esc(r.id) + '\')">Mở phiếu</button>'
+        + '<button type="button" class="bsm bsm-del" onclick="trashRec(\'' + esc(r.id) + '\')">🗑 Xóa</button>');
+    return '<tr class="' + (isCur ? 'cur-row' : '') + '">'
+      + '<td><b>' + esc(r.h.ser || "(Chờ lắp ráp nhập)") + '</b><div style="font-size:11px;color:#64748b">' + esc(r.id) + '</div></td>'
+      + '<td>' + esc(r.h.dwg || "-") + '</td>'
+      + '<td>' + esc(r.h.mod || "-") + ' (' + (r.u || 6) + ' pcs)</td>'
+      + '<td>' + invHtml + '</td>'
+      + '<td><span class="st-pill ' + m.cls + '">' + m.txt + '</span>' + lkTag + '</td>'
+      + '<td style="font-size:12px">' + esc(signs) + '</td>'
+      + '<td style="font-size:12px">' + timeCell + '</td>'
+      + '<td style="white-space:nowrap">' + actBtns + '</td>'
+      + '</tr>';
+  }).join("");
+}
+
+function loadRecordById(id) {
+  const found = records.find(x => String(x.id) === String(id));
+  if (!found) return;
+  S = normalizeRecord(JSON.parse(JSON.stringify(found)));
+  if (S.status === "approved") S.locked = true;
+  editUnlocked = false;
+  saveLocalCur();
+  syncToDOM();
+  renderSteps();
+  updateStatusUI();
+  closeModal("recModal");
+  setBanner("a-info", "Đang mở phiếu <b>" + esc(S.h.ser || S.id) + "</b> — Trạng thái: <b>" + statusMeta(S.status).txt + "</b>" + (isFormLocked() ? " · 🔒 Đang khóa" : "") + ".");
+}
+
+async function trashRec(id) {
+  const targetId = String(id || "").trim();
+  if (!targetId) return;
+  const found = records.find(x => String(x.id) === targetId);
+  const isCur = String(S.id) === targetId;
+  const item = found ? JSON.parse(JSON.stringify(found)) : (isCur ? JSON.parse(JSON.stringify(S)) : null);
+  if (!item) return;
+  const label = (item.h && item.h.ser) ? (item.h.ser + " / " + item.id) : item.id;
+  if (!confirm("Bạn có chắc chắn muốn xóa không ?\n\nPhiếu: " + label + "\n(Phiếu sẽ được chuyển vào Thùng rác và có thể khôi phục lại.)")) return;
+
+  let deletedAt = nowObj().fd + " " + nowObj().tm;
+  if (appCfg.apiUrl && found) {
+    showLoader("🗑 Đang chuyển phiếu vào Thùng rác...");
+    try {
+      const res = await fetch(appCfg.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "trash_record", id: targetId, sheetType: SHEET_TYPE })
+      });
+      const json = await res.json();
+      if (!json || (!json.ok && !json.notFound)) {
+        throw new Error((json && json.error) || "Lỗi chuyển vào Thùng rác trên Google Sheets");
+      }
+      if (json.deletedAt) deletedAt = json.deletedAt;
+    } catch (err) {
+      hideLoader();
+      alert("Không thể xóa phiếu trên Google Sheets: " + err.message);
+      return;
+    } finally {
+      hideLoader();
+    }
+  }
+
+  item.deleted = true;
+  item.deletedAt = deletedAt;
+  records = records.filter(x => String(x.id) !== targetId);
+  trashRecords = [normalizeRecord(item)].concat(trashRecords.filter(x => String(x.id) !== targetId));
+  try {
+    localStorage.setItem(RECS_KEY, JSON.stringify(records));
+    localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords));
+  } catch (e) {}
+  renderRecTable();
+  if (isCur) {
+    S = freshRecord();
+    editUnlocked = false;
+    saveLocalCur();
+    syncToDOM();
+    renderSteps();
+    updateStatusUI();
+    setBanner("a-wait", "🗑 Đã chuyển phiếu <b>" + esc(label) + "</b> vào <b>Thùng rác</b> (có thể khôi phục trong Kho phiếu). Đã mở phiếu mới.");
+  } else {
+    setBanner("a-ok", "🗑 Đã chuyển phiếu <b>" + esc(label) + "</b> vào <b>Thùng rác</b>.");
+  }
+}
+
+async function restoreRec(id) {
+  const targetId = String(id || "").trim();
+  const found = trashRecords.find(x => String(x.id) === targetId);
+  if (!found) return;
+  const label = (found.h && found.h.ser) ? (found.h.ser + " / " + found.id) : found.id;
+  if (!confirm("Khôi phục phiếu \"" + label + "\" từ Thùng rác về Danh sách phiếu?")) return;
+
+  let restoredItem = JSON.parse(JSON.stringify(found));
+  if (appCfg.apiUrl) {
+    showLoader("♻ Đang khôi phục phiếu từ Thùng rác...");
+    try {
+      const res = await fetch(appCfg.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "restore_record", id: targetId, sheetType: SHEET_TYPE })
+      });
+      const json = await res.json();
+      if (!json || (!json.ok && !json.notFound)) {
+        throw new Error((json && json.error) || "Lỗi khôi phục trên Google Sheets");
+      }
+      if (json.record) restoredItem = json.record;
+      else if (json.notFound) {
+        await pushRecordToCloud(Object.assign({}, restoredItem, { deleted: false, deletedAt: "" }));
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Không thể khôi phục phiếu: " + err.message);
+      return;
+    } finally {
+      hideLoader();
+    }
+  }
+  delete restoredItem.deleted;
+  delete restoredItem.deletedAt;
+  trashRecords = trashRecords.filter(x => String(x.id) !== targetId);
+  records = [normalizeRecord(restoredItem)].concat(records.filter(x => String(x.id) !== targetId));
+  try {
+    localStorage.setItem(RECS_KEY, JSON.stringify(records));
+    localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords));
+  } catch (e) {}
+  renderRecTable();
+  setBanner("a-ok", "♻ Đã khôi phục phiếu <b>" + esc(label) + "</b> về <b>Danh sách phiếu</b>.");
+}
+
+async function deleteForeverRec(id) {
+  const targetId = String(id || "").trim();
+  const found = trashRecords.find(x => String(x.id) === targetId);
+  if (!found) return;
+  const label = (found.h && found.h.ser) ? (found.h.ser + " / " + found.id) : found.id;
+  if (!confirm("Xóa VĨNH VIỄN phiếu \"" + label + "\" khỏi Thùng rác?\nThao tác này không thể khôi phục lại!")) return;
+
+  if (appCfg.apiUrl) {
+    showLoader("Đang xóa vĩnh viễn trên Google Sheets...");
+    try {
+      const res = await fetch(appCfg.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "delete_forever", id: targetId, sheetType: SHEET_TYPE })
+      });
+      const json = await res.json();
+      if (!json || (!json.ok && !json.notFound)) {
+        throw new Error((json && json.error) || "Lỗi xóa vĩnh viễn");
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Không thể xóa vĩnh viễn: " + err.message);
+      return;
+    } finally {
+      hideLoader();
+    }
+  }
+  trashRecords = trashRecords.filter(x => String(x.id) !== targetId);
+  try { localStorage.setItem(TRASH_KEY, JSON.stringify(trashRecords)); } catch (e) {}
+  renderRecTable();
+}
+
+function deleteDraftRec(id) {
+  return trashRec(id);
+}
+
+function createNewRecord() {
+  if (!confirm("Tạo một phiếu mới tinh? (Phiếu hiện tại vẫn được giữ an toàn trong Kho phiếu nếu bạn đã bấm Lưu/Phát hành/Hoàn thành).")) return;
+  S = freshRecord();
+  editUnlocked = false;
+  saveLocalCur();
+  syncToDOM();
+  renderSteps();
+  setBanner("a-info", "Đã tạo phiếu mới <b>" + S.id + "</b>. Nhập tên người Phát hành ở đầu trang để bắt đầu.");
+}
+
+// XUẤT BẢN IN A4 (BỐ CỤC GIỮ NGUYÊN PHIẾU TRƯỚC — NỘI DUNG HẠNG MỤC CHECK THEO FILE EXCEL PEF ボウル)
+function fmtDateDMY(ymd){
+  if(!ymd) return "";
+  const m = String(ymd).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if(!m) return String(ymd);
+  return String(m[3]).padStart(2,"0")+"/"+String(m[2]).padStart(2,"0")+"/"+m[1];
+}
+function fmtLines(arr, pObj){
+  return arr.map(line => {
+    let out = esc(line).replace(/!!([\s\S]*?)!!/g, '<span class="red-em">$1</span>');
+    return out.replace(/\{(\w+)\}/g, (_,k) => '<span class="uv">'+(pObj&&pObj[k]?esc(pObj[k]):'&nbsp;&nbsp;')+'</span>');
+  }).join("<br>");
+}
+function fmtD(s){
+  const a=(s.sd||"").trim(), b=(s.ed||"").trim();
+  if(!a && !b) return "/";
+  return (a && b && a!==b) ? esc(a)+"<br>→"+esc(b) : esc(b||a);
+}
+
+function buildA4(){
+  const cmap = buildWorkerColorMap();
+  let rows = "";
+  STEPS.forEach(st => {
+    let rspan = 0;
+    st.items.forEach(it => { rspan += (it.perUnitBlue ? 2 : 1); });
+
+    let stageCellPrinted = false;
+    const getStageCells = () => {
+      if (stageCellPrinted) return "";
+      stageCellPrinted = true;
+      return '<td rowspan="'+rspan+'" style="text-align:center;font-weight:700">'+st.no+'</td>'
+        + '<td rowspan="'+rspan+'" style="text-align:center;font-weight:700"><span class="jl">'+st.jp+'</span><span class="vl">'+st.vi+'</span></td>';
+    };
+
+    st.items.forEach(it => {
+      const d = S.it[it.id];
+      let cols = "";
+      for(let i=0;i<MAX_U;i++){
+        const wName = i<S.u ? (d.w[i]||"").trim().toUpperCase() : "";
+        const wCol = cmap[wName] || "#000";
+        cols += '<td class="cm">'+(i<S.u&&d.c[i]?'レ':'')+'</td><td class="wc" style="color:'+wCol+'">'+esc(wName)+'</td>';
+      }
+
+      if (it.perUnitBlue) {
+        let blueCols = "";
+        for(let i=0;i<MAX_U;i++){
+          const tv = (i<S.u && d.top && d.top[i]) ? d.top[i] : "";
+          blueCols += '<td colspan="2" class="blue-cell">'+esc(tv)+'</td>';
+        }
+        rows += '<tr>' + getStageCells()
+          + '<td rowspan="2" style="text-align:center;font-weight:700">'+it.n+'</td>'
+          + '<td rowspan="2"><span class="jl">'+fmtLines(it.jp,d.p)+'</span><span class="vl">'+fmtLines(it.vi,d.p)+'</span></td>'
+          + blueCols + '</tr>'
+          + '<tr>' + cols + '</tr>';
+      } else if (it.isRefRow) {
+        rows += '<tr>' + getStageCells()
+          + '<td colspan="2"><span class="jl">'+fmtLines(it.jp,d.p)+'</span><span class="vl">'+fmtLines(it.vi,d.p)+'</span></td>'
+          + cols + '</tr>';
+      } else {
+        rows += '<tr>' + getStageCells()
+          + '<td style="text-align:center;font-weight:700">'+it.n+'</td>'
+          + '<td><span class="jl">'+fmtLines(it.jp,d.p)+'</span><span class="vl">'+fmtLines(it.vi,d.p)+'</span></td>'
+          + cols + '</tr>';
+      }
+    });
+  });
+
+  const f = S.f, asm = S.asmSes, ins = S.insSes;
+  return '<div class="a4"><div class="a4-hd"><h1>作業指示書及びチェックシート（振動機 PEF ボウル 組立用） <span style="color:#0056b3">Phiếu check quy trình tác nghiệp (Lắp ráp máy rung)</span></h1><b>SPR-1525 (P-1/1)</b></div>'
+    + '<table class="a4-meta-tbl"><colgroup>'
+    + '<col style="width:10.4%"><col style="width:30.0%">'
+    + '<col style="width:10.0%"><col style="width:20.8%">'
+    + '<col style="width:10.8%"><col style="width:18.0%">'
+    + '</colgroup>'
+    + '<tr style="height:24px">'
+    + '<td><b>シリアルナンバー<br><span style="color:#0056b3">SER No</span></b></td>'
+    + '<td style="font-size:11.5pt"><span class="val-g">'+esc(S.h.ser)+'</span></td>'
+    + '<td><b>型式<br><span style="color:#0056b3">LOẠI HÌNH</span></b></td>'
+    + '<td style="font-size:11.5pt"><span class="val-g">'+esc(S.h.mod)+'</span></td>'
+    + '<td><b>INVOICE NO</b></td>'
+    + '<td style="font-size:11.5pt"><span class="val-g">'+esc(S.h.inv||"")+'</span></td>'
+    + '</tr>'
+    + '<tr style="height:24px">'
+    + '<td><b>図番<br><span style="color:#0056b3">MÃ BẢN VẼ</span></b></td>'
+    + '<td style="font-size:11.5pt"><span class="val-g">'+esc(S.h.dwg)+'</span></td>'
+    + '<td><b>数量<br><span style="color:#0056b3">SỐ LƯỢNG</span></b></td>'
+    + '<td style="font-size:11.5pt"><span class="val-g">'+esc(S.h.qty)+'</span></td>'
+    + '<td><b>出荷日<br><span style="color:#0056b3">Ngày xuất</span></b></td>'
+    + '<td style="font-size:11.5pt"><span class="val-g">'+esc(fmtDateDMY(S.h.shipDate||""))+'</span></td>'
+    + '</tr></table>'
+    + '<table class="a4-body-tbl"><colgroup><col style="width:2.2%"><col style="width:8%"><col style="width:2.2%"><col style="width:58.8%">'
+    + '<col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"></colgroup>'
+    + '<tr style="background:#f1f5f9;font-weight:700;text-align:center"><td>No.</td><td>工程 <span style="color:#0056b3">QUY TRÌNH</span></td><td colspan="2" style="font-size:13.5pt">確認事項 <span style="color:#0056b3">MỤC KIỂM TRA</span></td><td colspan="12">確認 <span style="color:#0056b3">XÁC NHẬN</span></td></tr>'
+    + '<tr><td rowspan="2" style="text-align:center;font-weight:700">1</td><td style="text-align:center;font-weight:700"><span class="jl">部品確認</span><span class="vl">Kiểm tra NVL</span></td><td style="text-align:center;font-weight:700">①</td><td><span class="jl">型式、数量の確認 <b style="color:#0056b3">KIỂM TRA LOẠI HÌNH, SỐ LƯỢNG</b></span></td><td colspan="4" style="text-align:center;background:#e0f2fe;font-weight:700"><span class="val-g">'+esc(S.s1.cd)+'</span></td><td colspan="8">（照合者名） <span style="color:#0056b3">Đối chiếu:</span> <span class="val-g">'+esc(S.s1.vr)+'</span></td></tr>'
+    + '<tr><td style="text-align:center;font-weight:700"><span class="jl">工具・測定器準備</span><span class="vl">Chuẩn bị CCDC</span></td><td style="text-align:center;font-weight:700">②</td><td><span class="jl">組立治具、六角レンチM、トルクレンチ、ソケットM、シクネスゲージ、デプスゲージ、ニッパー、プラスチックハンマー、電工ペンチ、クランプメータ、デジタルハイテスタ、コントローラー、ストップウォッチ</span><span class="vl">Khung, Lục giác, Cần gặt, đầu khẩu, Thước đo khe, Thước đo độ cao, kìm cắt, Búa nhựa, Kìm bấm dây điện, Đồng hồ đo mA, mV, Hz, SEC</span></td><td colspan="4" style="text-align:center;background:#e0f2fe;font-weight:700"><span class="val-g">'+esc(S.s1.tcd)+'</span></td><td colspan="8">（照合者名） <span style="color:#0056b3">Đối chiếu:</span> <span class="val-g">'+esc(S.s1.tvr)+'</span></td></tr>'
+    + '<tr style="background:#f8fafc;text-align:center;font-weight:700"><td rowspan="2">No.</td><td rowspan="2">工程 <span style="color:#0056b3">QUY TRÌNH</span></td><td colspan="2" rowspan="2" style="font-size:13.0pt">確認事項 <span style="color:#0056b3">MỤC KIỂM TRA</span></td><td colspan="12" style="font-size:6pt">※確認 （1台ごとに確認し「レ」マークを記入すること）<br><span style="color:#0056b3">XÁC NHẬN (MỖI 1 PCS ĐÁNH DẤU 「レ」 VÀO)</span></td></tr>'
+    + '<tr style="background:#f8fafc;text-align:center;font-weight:700;font-size:5.8pt"><td>1</td><td>作業</td><td>2</td><td>作業</td><td>3</td><td>作業</td><td>4</td><td>作業</td><td>5</td><td>作業</td><td>6</td><td>作業</td></tr>'
+    + rows + '</table>'
+    + '<table style="border-top:none"><colgroup>'
+    + '<col style="width:11%"><col style="width:11%"><col style="width:11%">'
+    + '<col style="width:4.8%"><col style="width:9.2%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5.0%">'
+    + '<col style="width:9.25%"><col style="width:9.25%"><col style="width:9.25%"><col style="width:9.25%">'
+    + '</colgroup>'
+    + '<tr>'
+    + '<td colspan="3" style="font-weight:700;font-size:6.4pt">備考 <span style="color:#0056b3">Ghi chú：</span><span style="color:#dc2626">Người lắp không được tham gia khâu kiểm tra (5)</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:5.8pt">区分<br><span style="color:#0056b3">Khâu</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:5.8pt">年/月/日<br><span style="color:#0056b3">Năm/Tháng/Ngày</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:5.8pt">開始時間<br><span style="color:#0056b3">TG BĐ</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:5.8pt">終了時間<br><span style="color:#0056b3">TG KT</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:5.8pt">製作台数<br><span style="color:#0056b3">SL</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:6pt">発行者<br><span style="color:#0056b3">Phát hành</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:6pt">組立者<br><span style="color:#0056b3">Người lắp ráp</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:6pt">検査者<br><span style="color:#0056b3">Người kiểm tra</span></td>'
+    + '<td style="text-align:center;font-weight:700;font-size:6pt">検印<br><span style="color:#0056b3">Xác nhận</span></td>'
+    + '</tr>'
+    + '<tr>'
+    + '<td colspan="3" rowspan="3" style="vertical-align:top;font-size:6pt;padding:2px 3px">※ 1回あたりの組立台数は最大でピッキング治具の数量とすること<br><span style="color:#0056b3">Số lượng lắp ráp một lần tương đương với số lượng khay đựng NVL tối đa đang có</span></td>'
+    + '<td rowspan="2" style="text-align:center;font-weight:700;background:#fefce8;font-size:5.8pt">組立<br><span style="color:#0056b3">Lắp ráp</span></td>'
+    + '<td style="text-align:center;font-size:6pt" class="val-g">'+fmtD(asm[0])+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(asm[0].st||":")+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(asm[0].et||":")+'</td>'
+    + '<td style="text-align:right;font-size:6.2pt" class="val-g">'+esc(asm[0].eq)+' 台</td>'
+    + '<td rowspan="4" class="sbox">'+(f.g1?'<div class="scir">'+esc(f.g1)+'</div>':'')+(f.t1?'<span class="stim">'+esc(f.t1)+'</span>':'')+'</td>'
+    + '<td rowspan="4" class="sbox">'+(f.g2?'<div class="scir">'+esc(f.g2)+'</div>':'')+(f.t2?'<span class="stim">'+esc(f.t2)+'</span>':'')+'</td>'
+    + '<td rowspan="4" class="sbox">'+(f.gIns?'<div class="scir">'+esc(f.gIns)+'</div>':'')+(f.tIns?'<span class="stim">'+esc(f.tIns)+'</span>':'')+'</td>'
+    + '<td rowspan="4" class="sbox">'+(f.g3?'<div class="scir">'+esc(f.g3)+'</div>':'')+(f.t3?'<span class="stim">'+esc(f.t3)+'</span>':'')+'</td>'
+    + '</tr>'
+    + '<tr>'
+    + '<td style="text-align:center;font-size:6pt" class="val-g">'+fmtD(asm[1])+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(asm[1].st||":")+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(asm[1].et||":")+'</td>'
+    + '<td style="text-align:right;font-size:6.2pt" class="val-g">'+esc(asm[1].eq)+' 台</td>'
+    + '</tr>'
+    + '<tr>'
+    + '<td rowspan="2" style="text-align:center;font-weight:700;background:#faf5ff;font-size:5.8pt">検査<br><span style="color:#0056b3">Kiểm tra</span></td>'
+    + '<td style="text-align:center;font-size:6pt" class="val-g">'+fmtD(ins[0])+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(ins[0].st||":")+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(ins[0].et||":")+'</td>'
+    + '<td style="text-align:right;font-size:6.2pt" class="val-g">'+esc(ins[0].eq)+' 台</td>'
+    + '</tr>'
+    + '<tr>'
+    + '<td style="background:#dbeafe;font-weight:700;font-size:6.3pt">A ( <span class="val-g">'+esc(f.a)+'</span> )</td>'
+    + '<td style="background:#ffedd5;font-weight:700;font-size:6.3pt">B ( <span class="val-g">'+esc(f.b)+'</span> )</td>'
+    + '<td style="background:#f1f5f9;font-weight:700;font-size:6.3pt">C ( <span class="val-g">'+esc(f.c)+'</span> )</td>'
+    + '<td style="text-align:center;font-size:6pt" class="val-g">'+fmtD(ins[1])+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(ins[1].st||":")+'</td>'
+    + '<td style="text-align:center;font-size:6.2pt" class="val-g">'+esc(ins[1].et||":")+'</td>'
+    + '<td style="text-align:right;font-size:6.2pt" class="val-g">'+esc(ins[1].eq)+' 台</td>'
+    + '</tr>'
+    + '</table></div>';
+}
+
+function openPreview(){ syncFromDOM(); $("pMount").innerHTML=buildA4(); $("pModal").classList.add("open"); }
+function doPrint(){
+  if(!(S.status === "inspected" || S.status === "approved")) return;
+  closeModal("pModal");
+  $("print-area").innerHTML = buildA4();
+  setTimeout(()=>window.print(), 150);
+}
+
+loadLocal();
+syncToDOM();
+renderSteps();
+if (appCfg.apiUrl) syncFromCloud(false);
+</script>
+</body>
+</html>

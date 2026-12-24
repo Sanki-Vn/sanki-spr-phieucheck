@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPR-1524 - Phiếu xuất kho linh kiện (SWO)</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Meiryo", "Yu Gothic", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 12px;
+    }
+
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto 10px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .badge-module {
+      background: #0f172a;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .toolbar input[type="text"] {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .url-input { flex: 1 1 280px; font-family: monospace; font-size: 12px; }
+    .swo-input { width: 155px; font-weight: 700; text-transform: uppercase; }
+
+    .btn {
+      height: 36px;
+      padding: 0 13px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-home { background: #0f4c81; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+    .btn-load { background: #0284c7; color: #fff; }
+    .btn-open { background: #334155; color: #fff; }
+    .btn-save { background: #4f46e5; color: #fff; }
+    .btn-print { background: #15803d; color: #fff; }
+    .btn-reset { background: #fee2e2; color: #991b1b; }
+    .btn-clear { background: #e2e8f0; color: #334155; height: 22px; padding: 0 7px; font-size: 10px; border-radius: 4px; cursor: pointer; border: none; }
+    
+    .btn-lock { background: #0f4c81; color: #fff; }
+    .btn-unlock { background: #dc2626; color: #fff; }
+    .btn-saved { background: #0284c7; color: #fff; }
+    .btn-del-swo { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-left: 4px; }
+    .btn-open-swo { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .lock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent; }
+    .lk-open { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .lk-locked { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .lk-exported { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .pad.pad-locked { pointer-events: none !important; opacity: 0.9; cursor: not-allowed !important; background: #f8fafc; }
+    .toolbar button:disabled, .sign-inputs-panel button:disabled, .sign-inputs-panel input:disabled, .sign-table button:disabled { opacity: 0.52 !important; cursor: not-allowed !important; }
+    .modal-swo { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.78); z-index: 9999; overflow: auto; padding: 16px; }
+    .modal-swo.open { display: block; }
+    .modal-swo-bar { max-width: 960px; margin: 0 auto 10px; background: #1e293b; color: #fff; padding: 10px 14px; border-radius: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal-swo-body { max-width: 960px; margin: 0 auto; background: #fff; padding: 14px; border-radius: 9px; overflow-x: auto; }
+    .swo-list-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .swo-list-tbl th, .swo-list-tbl td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+    .swo-list-tbl th { background: #f1f5f9; color: #0f4c81; font-weight: 700; }
+    .swo-list-tbl tr:hover { background: #f8fafc; }
+    .swo-list-tbl tr.cur-swo { background: #eff6ff; }
+    @media print { .modal-swo { display: none !important; } }
+
+    .btn-now { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; height: 30px; padding: 0 9px; font-size: 11px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .toggle-req { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #334155; }
+    .status { font-size: 12px; color: #334155; font-weight: 600; margin-left: auto; }
+
+    .sign-inputs-panel {
+      max-width: 1120px;
+      margin: 0 auto 10px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.05fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    @media (max-width: 980px) { .sign-inputs-panel { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .sign-inputs-panel { grid-template-columns: 1fr; } }
+    .role-box.role-ship { border: 2px solid #eab308; background: #fefce8; }
+    .role-box.role-ship .role-title { color: #854d0e; }
+    .inp-y { background: #fef9c3 !important; border-color: #eab308 !important; color: #0f172a !important; font-weight: 700 !important; }
+    .rtabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .rtab { height: 34px; padding: 0 12px; border-radius: 7px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .rtab.act { background: #0f4c81; border-color: #0f4c81; color: #fff; }
+    .rtab.trash.act { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .btn-rst-swo { background: #dcfce7; color: #15803d; border: 1px solid #86efac; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .role-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+    }
+    .role-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: #1e293b;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .role-row { display: flex; gap: 6px; align-items: center; }
+    .role-row input {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+      width: 100%;
+    }
+    .role-name { font-weight: 700; text-transform: uppercase; max-width: 115px; }
+    .role-time { font-family: monospace; font-size: 11px; }
+
+    .sheet-a4 {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid #000;
+      padding: 8px 10px;
+    }
+    .doc-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    .doc-title { font-size: 18px; font-weight: 700; text-align: center; flex: 1; letter-spacing: 1px; }
+    .doc-code { font-weight: 700; font-size: 13px; }
+
+    .header-grid {
+      display: grid;
+      grid-template-columns: 262px 1fr 310px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: start;
+    }
+    table.meta-table, table.lot-table, table.sign-table, table.items-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.meta-table th, table.meta-table td {
+      border: 1.5px solid #000;
+      padding: 4px 6px;
+      height: 30px;
+      text-align: center;
+    }
+    table.meta-table th { background: #f8fafc; font-weight: 700; width: 45%; }
+    table.meta-table td { font-weight: 700; font-size: 13px; }
+
+    .model-box {
+      border: 2px solid #000;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    table.lot-table th, table.lot-table td {
+      border: 1.5px solid #000;
+      padding: 4px 6px;
+      text-align: center;
+      height: 28px;
+      font-weight: 700;
+    }
+    .row-purple td, .row-purple th { background: #c7ceea; }
+    .note-sub { text-align: center; font-size: 10px; line-height: 1.35; margin-top: 3px; color: #1e293b; }
+
+    table.sign-table th {
+      border: 1.5px solid #000;
+      background: #f8fafc;
+      padding: 3px 2px;
+      font-size: 11px;
+      line-height: 1.25;
+      width: 33.33%;
+      color: #1d4ed8;
+    }
+    table.sign-table td { border: 1.5px solid #000; padding: 2px; vertical-align: top; }
+    .sign-wrap { position: relative; width: 100%; height: 96px; }
+    canvas.pad { width: 100%; height: 100%; display: block; touch-action: none; background: #fff; }
+    .sign-footer { display: flex; justify-content: flex-end; padding: 1px 2px 0 2px; }
+
+    table.items-table { font-size: 11px; }
+    table.items-table th {
+      border: 1.5px solid #000;
+      background: #f8fafc;
+      padding: 4px 4px;
+      text-align: center;
+      line-height: 1.25;
+    }
+    table.items-table { table-layout: fixed; }
+    table.items-table tr { height: 22px; }
+    table.items-table td {
+      border-bottom: 1px dotted #475569;
+      border-left: 1px solid #000;
+      border-right: 1px solid #000;
+      padding: 1px 4px;
+      height: 22px;
+      max-height: 22px;
+      line-height: 1.15;
+      vertical-align: middle;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 10.5px;
+    }
+    @media print {
+      table.items-table tr { height: 22px; }
+      table.items-table td { height: 22px; max-height: 22px; padding: 3px 5px; font-size: 10.5px; }
+    }
+    table.items-table tr:last-child td { border-bottom: 1.5px solid #000; }
+    .c-center { text-align: center; }
+    .c-right { text-align: right; font-weight: 700; }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 4mm;
+      }
+      html, body {
+        width: 100%;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .toolbar, .sign-inputs-panel, .btn-clear {
+        display: none !important;
+      }
+      .sheet-a4 {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 2px 4px !important;
+        border: 1.5px solid #000 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .doc-title-bar {
+        padding-bottom: 2px;
+        margin-bottom: 3px;
+      }
+      .doc-title {
+        font-size: 15px;
+      }
+      .header-grid {
+        gap: 6px;
+        margin-bottom: 4px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .model-box {
+        height: 36px;
+        font-size: 17px;
+        margin-bottom: 4px;
+      }
+      table.meta-table th, table.meta-table td {
+        height: 20px;
+        padding: 1px 4px;
+        font-size: 10px;
+      }
+      table.lot-table th, table.lot-table td {
+        height: 23px;
+        padding: 2px 4px;
+        font-size: 11px;
+      }
+      .note-sub {
+        font-size: 8.5px;
+        line-height: 1.15;
+        margin-top: 2px;
+      }
+      .lot-run-wrap {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.lot-run-wrap table.lot-table th,
+.lot-run-wrap table.lot-table td {
+  height: 23px;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+      /* Giữ nguyên vùng 3 dấu ký để dấu tròn không bị méo */
+      table.sign-table,
+      table.sign-table tr,
+      table.sign-table td,
+      table.sign-table th {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .sign-wrap {
+        height: 96px !important;
+        min-height: 96px !important;
+      }
+      canvas.pad {
+        width: 100% !important;
+        height: 96px !important;
+        object-fit: contain;
+      }
+
+      /* Thu gọn hàng linh kiện (32 dòng vẫn khớp 1 trang) */
+      table.items-table tr {
+        height: 18px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      table.items-table td {
+        height: 18px !important;
+        max-height: 18px !important;
+        padding: 0 3px !important;
+        line-height: 1.1 !important;
+        font-size: 8.5px;
+      }
+      table.items-table td:nth-child(2),
+      table.items-table td:nth-child(3),
+      table.items-table td:nth-child(4),
+      table.items-table td:nth-child(5),
+      table.items-table td:nth-child(6),
+      table.items-table td:nth-child(7) {
+        font-size: 10.5px !important;
+        line-height: 1.12 !important;
+      }
+      .c-center {
+        text-align: center !important;
+        vertical-align: middle !important;
+      }
+
+      /* Ẩn nút Xóa khi in bằng window.print() */
+      .sign-wrap button,
+      .sign-table button,
+      .sign-box button,
+      .btn-clear-sign,
+      [id^="clearSign"],
+      [onclick*="clearStamp"],
+      [onclick*="clearSign"] {
+        display: none !important;
+        visibility: hidden !important;
+      }
+    } /* <-- Dấu } này đóng khối @media print */
+
+    /* Ẩn nút Xóa khi chụp PDF bằng html2canvas (PHẢI nằm ngoài @media print) */
+    .exporting-pdf .sign-wrap button,
+    .exporting-pdf .sign-table button,
+    .exporting-pdf .sign-box button,
+    .exporting-pdf .btn-clear,
+    .exporting-pdf .btn-clear-sign,
+    .exporting-pdf [id^="clearSign"],
+    .exporting-pdf [onclick*="clearStamp"],
+    .exporting-pdf [onclick*="clearSign"] {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    table.items-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    table.items-table th,
+    table.items-table td {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+.sheet-a4,
+.sheet-a4 .table-wrap,
+.sheet-a4 .items-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+table.items-table {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+@media print {
+  .sheet-a4 {
+    width: 100% !important;
+    max-width: none !important;
+    padding-left: 2mm !important;
+    padding-right: 2mm !important;
+    box-sizing: border-box !important;
+  }
+    table.items-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    margin: 0 !important;
+    table-layout: fixed !important;
+  }
+      .sheet-a4 table.items-table tbody td:nth-child(2),
+      .sheet-a4 table.items-table tbody td:nth-child(3),
+      .sheet-a4 table.items-table tbody td:nth-child(4),
+      .sheet-a4 table.items-table tbody td:nth-child(5),
+      .sheet-a4 table.items-table tbody td:nth-child(6),
+      .sheet-a4 table.items-table tbody td:nth-child(7) {
+        font-size: 10.5px !important;
+        line-height: 1.12 !important;
+      }
+}
+  </style>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="index.html" class="btn-home">🏠 Trang chủ</a>
+    <span class="badge-module">SPR-1524</span>
+    <input id="apiUrlInput" class="url-input" type="text" placeholder="Dán Web App URL (/exec) của Google Apps Script..." />
+    <input id="swoInput" class="swo-input" type="text" list="swoList" placeholder="Mã SWO (VD: 26Z10_06)" onkeydown="if(event.key==='Enter')loadSWO()" />
+    <datalist id="swoList"></datalist>
+<select id="swoSelect" style="height:36px;border:1px solid #94a3b8;border-radius:6px;padding:0 8px;max-width:160px;" onchange="if(this.value){document.getElementById('swoInput').value=this.value;loadSWO();}">
+  <option value="">-- Chọn SWO --</option>
+</select>
+    <button class="btn" style="background:#e2e8f0;color:#0f172a;" type="button" onclick="loadSwoSuggestions()">↻ DS SWO</button>
+    <button class="btn btn-load" onclick="loadSWO()">Tải dữ liệu</button>
+    <button class="btn btn-open" onclick="openExecTab()">Mở /exec kiểm tra</button>
+    <button type="button" id="btnSavedSwos" class="btn btn-saved" onclick="openSavedSwosModal()">📂 Kho phiếu SWO (<span id="savedSwoCnt">0</span>)</button>
+    <button type="button" id="btnSaveStamp" class="btn btn-save" onclick="saveCurrentRecord(true)">Lưu dấu ký</button>
+    <button type="button" id="btnClearAll" class="btn btn-reset" onclick="clearAllStamps()">Xóa 3 dấu</button>
+    <button type="button" id="btnToggleLock" class="btn btn-lock" onclick="toggleLockSwo()">🔒 Khóa dấu</button>
+    <span id="lockBadge" class="lock-badge lk-open">🔓 Đang mở</span>
+    <label class="toggle-req">
+      <input id="requireSignCheck" type="checkbox" />
+      Bắt buộc đủ 3 dấu
+    </label>
+    <button class="btn btn-print" onclick="exportLandscapeA4()">Xuất / In A4 ngang</button>
+<button type="button" id="btnExportPdf" class="btn" onclick="exportAndEmailPdf()" style="background:#0f766e;color:#fff;">
+        Xuất PDF
+      </button>
+    <span id="statusText" class="status">Sẵn sàng</span>
+  </div>
+
+  <div class="sign-inputs-panel">
+    <div class="role-box">
+      <div class="role-title">
+        <span>1. Phát hành (発行者)</span>
+        <button class="btn-now" onclick="setNow('issue')">Hiện tại</button>
+      </div>
+      <div class="role-row">
+        <input id="name_issue" class="role-name" type="text" value="" placeholder="Tên" oninput="syncStamp('issue')" />
+        <input id="time_issue" class="role-time" type="text" placeholder="dd/MM/yy HH:mm" oninput="syncStamp('issue')" />
+      </div>
+    </div>
+
+    <div class="role-box">
+      <div class="role-title">
+        <span>2. Thực hiện (作業者)</span>
+        <button class="btn-now" onclick="setNow('exec')">Hiện tại</button>
+      </div>
+      <div class="role-row">
+        <input id="name_exec" class="role-name" type="text" value="" placeholder="Tên" oninput="syncStamp('exec')" />
+        <input id="time_exec" class="role-time" type="text" placeholder="dd/MM/yy HH:mm" oninput="syncStamp('exec')" />
+      </div>
+    </div>
+
+    <div class="role-box role-ship">
+      <div class="role-title">
+        <span>📦 Xuất hàng (Ngày &amp; INVOICE)</span>
+      </div>
+      <div class="role-row" style="flex-direction:column;gap:5px">
+        <input id="shipDateInp" class="inp-y" type="date" title="Ngày xuất hàng" oninput="onShipMetaChange()" />
+        <input id="invoiceNoInp" class="inp-y" type="text" placeholder="INVOICE NO (VD: SVN260063)" style="text-transform:uppercase" oninput="onShipMetaChange()" />
+      </div>
+    </div>
+
+    <div class="role-box">
+      <div class="role-title">
+        <span>3. Xác nhận (検印)</span>
+        <button class="btn-now" onclick="setNow('check')">Hiện tại</button>
+      </div>
+      <div class="role-row">
+        <input id="name_check" class="role-name" type="text" value="" placeholder="Tên" oninput="syncStamp('check')" onblur="maybeAutoLockAfterCheck()" onkeydown="if(event.key==='Enter')maybeAutoLockAfterCheck()" />
+        <input id="time_check" class="role-time" type="text" placeholder="dd/MM/yy HH:mm" oninput="syncStamp('check')" onblur="maybeAutoLockAfterCheck()" onkeydown="if(event.key==='Enter')maybeAutoLockAfterCheck()" />
+      </div>
+      <div style="font-size:10px;color:#475569;margin-top:4px;line-height:1.25">Ký đủ Tên + Giờ ký → tự động khóa phiếu.</div>
+    </div>
+  </div>
+
+  <div class="sheet-a4">
+    <div class="doc-title-bar">
+      <div class="doc-title">P F 組立部品のロット移動表</div>
+      <div class="doc-code">SPR-1524</div>
+    </div>
+
+    <div class="header-grid">
+      <table class="meta-table">
+        <tr><th>SWO</th><td id="h_swo"></td></tr>
+        <tr><th>SERIAL NO :</th><td id="h_serial"></td></tr>
+        <tr><th>THỜI GIAN :</th><td id="h_date" style="text-decoration: underline;"></td></tr>
+        <tr><th>INVOICE NO :</th><td id="h_invoice"></td></tr>
+        <tr><th>NGÀY XUẤT :</th><td id="h_ship_date"></td></tr>
+      </table>
+
+      <div>
+        <div id="h_model" class="model-box"></div>
+        <div class="lot-run-wrap" style="display:flex;gap:6px;align-items:stretch;">
+  <table class="lot-table" style="flex:1;">
+    <tr>
+      <th>ロット数 Số lượng lô :</th>
+      <td id="h_lot" class="c-center"></td>
+      <td class="c-center" style="width:68px;">Pcs</td>
+    </tr>
+    <tr>
+      <th>要求数量 Số lượng yêu cầu :</th>
+      <td id="h_req" class="c-center"></td>
+      <td class="c-center" style="width:68px;">Pcs</td>
+    </tr>
+  </table>
+  <table class="lot-table" style="width:108px;">
+    <tr>
+      <th class="c-center" style="height:24px;">実施回<br>Lần thực hiện</th>
+    </tr>
+    <tr>
+      <td id="h_run_count" class="c-center" style="font-weight:700;"></td>
+    </tr>
+  </table>
+</div>
+        <div class="note-sub">
+          要求数量の上限はピッキング治具数量と同数です<br/>
+          Số lượng yêu cầu tối đa bằng số lượng khay đựng NVL đang có
+        </div>
+      </div>
+
+      <table class="sign-table">
+        <tr>
+          <th>発行者<br/>Phát hành</th>
+          <th>実施者<br/>Thực hiện</th>
+          <th>検印<br/>Xác nhận</th>
+        </tr>
+        <tr>
+          <td>
+            <div class="sign-wrap"><canvas id="pad_issue" class="pad"></canvas></div>
+            <div class="sign-footer"><button class="btn-clear" onclick="clearRole('issue')">Xóa</button></div>
+          </td>
+          <td>
+            <div class="sign-wrap"><canvas id="pad_exec" class="pad"></canvas></div>
+            <div class="sign-footer"><button class="btn-clear" onclick="clearRole('exec')">Xóa</button></div>
+          </td>
+          <td>
+            <div class="sign-wrap"><canvas id="pad_check" class="pad"></canvas></div>
+            <div class="sign-footer"><button class="btn-clear" onclick="clearRole('check')">Xóa</button></div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <table class="items-table">
+      <colgroup>
+      <col data-col="0" style="width: 4%;">   <!-- No. -->
+      <col data-col="1" style="width: 23%;">  <!-- Mã sản phẩm -->
+      <col data-col="2" style="width: 13%;">  <!-- Tên sản phẩm -->
+      <col data-col="3" style="width: 25%;">  <!-- Mã quản lý -->
+      <col data-col="4" style="width: 4%;">   <!-- Định mức -->
+      <col data-col="5" style="width: 18%;">  <!-- Invoice -->
+      <col data-col="6" style="width: 5%;">   <!-- Số lượng -->
+      <col data-col="7" style="width: 6%;">   <!-- Mã ID -->
+      </colgroup>
+      <thead>
+        <tr>
+          <th style="width: 34px;">№</th>
+          <th style="width: 190px;">部品番号<br/>MÃ SẢN PHẨM</th>
+          <th style="width: 150px;">品名<br/>TÊN SẢN PHẨM</th>
+          <th style="width: 240px;">管理ID<br/>MÃ QUẢN LÝ</th>
+          <th style="width: 85px;">台数(1台当)<br/>ĐỊNH MỨC</th>
+          <th style="width: 170px;">入荷インボイスNO<br/>INVOICE NO NHẬP</th>
+          <th style="width: 65px;">数量<br/>SỐ LƯỢNG</th>
+          <th style="width: 115px;">部品コード<br/>MÃ ID</th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+  </div>
+
+
+  <div id="savedSwoModal" class="modal-swo">
+    <div class="modal-swo-bar">
+      <strong>📂 Kho phiếu / dấu ký SWO đã lưu trên máy (SPR-1524)</strong>
+      <button type="button" class="btn" style="background:rgba(255,255,255,.2);color:#fff" onclick="closeSavedSwosModal()">✕ Đóng</button>
+    </div>
+    <div class="modal-swo-body">
+      <div class="rtabs">
+        <button type="button" id="tabSwoActive" class="rtab act" onclick="switchSwoTab('active')">📋 Danh sách phiếu (<span id="swoActiveCnt">0</span>)</button>
+        <button type="button" id="tabSwoTrash" class="rtab trash" onclick="switchSwoTab('trash')">🗑 Thùng rác (<span id="swoTrashCnt">0</span>)</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+        <input id="savedSwoSearch" type="text" placeholder="🔍 Tìm mã SWO hoặc tên người ký..." oninput="renderSavedSwosTable()" style="flex:1;min-width:200px;height:36px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px" />
+        <select id="savedSwoFilter" onchange="renderSavedSwosTable()" style="height:36px;padding:0 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px">
+          <option value="all">Tất cả</option>
+          <option value="draft">Bản nháp (xóa được)</option>
+          <option value="locked">Đã khóa</option>
+          <option value="exported">Đã xuất PDF</option>
+        </select>
+      </div>
+      <table class="swo-list-tbl">
+        <thead>
+          <tr>
+            <th>Mã SWO</th>
+            <th>Phát hành / Thực hiện / Xác nhận</th>
+            <th>Trạng thái</th>
+            <th>Cập nhật</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="savedSwoTbody"></tbody>
+      </table>
+      <p style="font-size:11.5px;color:#64748b;margin:10px 0 0">Nhấn <b>Xóa</b> sẽ hỏi xác nhận và chuyển phiếu vào <b>Thùng rác</b> (có thể bấm <b>♻ Khôi phục</b> nếu xóa nhầm). Lưu cục bộ trên trình duyệt / iPad này.</p>
+    </div>
+  </div>
+
+  <script>
+    const ROLES = ['issue', 'exec', 'check'];
+    const pads = {};
+    let currentSwo = '';
+    let currentLocked = false;
+    let currentPdfExported = false;
+    const STAMP_PREFIX = 'spr1524_stamp_';
+    const SWO_TRASH_KEY = 'spr1524_trash_v1';
+    let swoModalView = 'active';
+
+    function formatNowStamp() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${yy} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function fmtDateDMY_1524(ymd) {
+      if (!ymd) return '';
+      const m = String(ymd).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+      if (!m) return String(ymd);
+      return String(m[3]).padStart(2, '0') + '/' + String(m[2]).padStart(2, '0') + '/' + m[1];
+    }
+
+    function renderShipMetaToSheet() {
+      const invEl = document.getElementById('invoiceNoInp');
+      const sdEl = document.getElementById('shipDateInp');
+      const hInv = document.getElementById('h_invoice');
+      const hSd = document.getElementById('h_ship_date');
+      if (hInv) hInv.textContent = invEl ? invEl.value.trim().toUpperCase() : '';
+      if (hSd) hSd.textContent = sdEl ? fmtDateDMY_1524(sdEl.value) : '';
+    }
+
+    function onShipMetaChange() {
+      if (currentLocked) return;
+      const invEl = document.getElementById('invoiceNoInp');
+      if (invEl && invEl.value !== invEl.value.toUpperCase()) invEl.value = invEl.value.toUpperCase();
+      renderShipMetaToSheet();
+      if (currentSwo) saveCurrentRecord(false);
+    }
+
+    function maybeAutoLockAfterCheck() {
+      if (currentLocked) return;
+      const n = (document.getElementById('name_check')?.value || '').trim();
+      const t = (document.getElementById('time_check')?.value || '').trim();
+      if (n && t) {
+        currentLocked = true;
+        if (currentSwo) saveCurrentRecord(false, true);
+        applySwoLockUI();
+        const statusEl = document.getElementById('statusText');
+        if (statusEl) statusEl.textContent = '🔒 Đã ký xong Xác nhận — hệ thống tự động khóa phiếu' + (currentSwo ? ' (' + currentSwo + ')' : '') + '.';
+      }
+    }
+
+    function setNow(role) {
+      if (currentLocked) return;
+      document.getElementById('time_' + role).value = formatNowStamp();
+      syncStamp(role);
+      if (role === 'check') maybeAutoLockAfterCheck();
+    }
+
+    function initPads() {
+      ROLES.forEach(role => {
+        const canvas = document.getElementById('pad_' + role);
+        const ctx = canvas.getContext('2d');
+        pads[role] = { canvas, ctx, manualDrawn: false };
+
+        const resize = () => {
+          const prevData = pads[role].manualDrawn && canvas.width > 1 && canvas.height > 1 ? canvas.toDataURL() : null;
+          const rect = canvas.getBoundingClientRect();
+          const ratio = window.devicePixelRatio || 1;
+          canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+          canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+          if (prevData) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            img.src = prevData;
+          } else {
+            drawRedCircleStamp(role);
+          }
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        let drawing = false;
+        const getPos = (ev) => {
+          const rect = canvas.getBoundingClientRect();
+          return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+        };
+
+        canvas.addEventListener('pointerdown', (ev) => {
+          if (currentLocked) return;
+          ev.preventDefault();
+          canvas.setPointerCapture(ev.pointerId);
+          drawing = true;
+          pads[role].manualDrawn = true;
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#dc2626';
+          const p = getPos(ev);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        });
+
+        canvas.addEventListener('pointermove', (ev) => {
+          if (!drawing) return;
+          ev.preventDefault();
+          const p = getPos(ev);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        });
+
+        const stopDraw = (ev) => {
+          if (!drawing) return;
+          drawing = false;
+          if (ev && canvas.hasPointerCapture && canvas.hasPointerCapture(ev.pointerId)) {
+            canvas.releasePointerCapture(ev.pointerId);
+          }
+          if (currentSwo) saveCurrentRecord(false);
+          updateExportPdfButton();
+        };
+        canvas.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('pointercancel', stopDraw);
+      });
+    }
+
+    function drawRedCircleStamp(role) {
+      const p = pads[role];
+      if (!p || p.manualDrawn) return;
+
+      const name = document.getElementById('name_' + role).value.trim().toUpperCase();
+      const timeStr = document.getElementById('time_' + role).value.trim();
+
+      const rect = p.canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const ctx = p.ctx;
+
+      ctx.clearRect(0, 0, w, h);
+      if (!name && !timeStr) return;
+
+      const timeReserve = timeStr ? 16 : 2;
+      const circleAreaH = Math.max(36, h - timeReserve - 4);
+      const radius = Math.min(w * 0.36, circleAreaH * 0.45, 29);
+      const cx = w / 2;
+      const cy = circleAreaH / 2 + 2;
+
+      if (name) {
+        ctx.save();
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#dc2626';
+        const fontSize = name.length <= 3 ? 13 : name.length <= 5 ? 11 : 9.5;
+        ctx.font = `700 ${fontSize}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(name, cx, cy);
+        ctx.restore();
+      }
+
+      if (timeStr) {
+        ctx.save();
+        ctx.fillStyle = '#15803d';
+        ctx.font = '700 9.5px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(timeStr, cx, h - 1);
+        ctx.restore();
+      }
+    }
+
+    function syncStamp(role) {
+      if (currentLocked) return;
+      pads[role].manualDrawn = false;
+      drawRedCircleStamp(role);
+      if (currentSwo) saveCurrentRecord(false);
+      updateExportPdfButton();
+    }
+
+    function clearRole(role) {
+      if (currentLocked) return;
+      document.getElementById('name_' + role).value = '';
+      document.getElementById('time_' + role).value = '';
+      pads[role].manualDrawn = false;
+      drawRedCircleStamp(role);
+      if (currentSwo) saveCurrentRecord(false);
+      updateExportPdfButton();
+    }
+
+    function clearAllStamps() {
+      if (currentLocked) return;
+      if (!confirm('Xóa cả 3 dấu ký trên phiếu hiện tại?')) return;
+      ROLES.forEach(clearRole);
+      document.getElementById('statusText').textContent = 'Đã xóa 3 dấu ký.';
+    }
+
+    function isRoleStamped(role) {
+      return Boolean(document.getElementById('name_' + role).value.trim()) || pads[role].manualDrawn;
+    }
+
+    function saveCurrentRecord(showMsg, allowWhenLocked) {
+      if (currentLocked && !allowWhenLocked) {
+        if (showMsg) document.getElementById('statusText').textContent = 'Phiếu đang khóa — bấm Mở khóa sửa trước khi lưu.';
+        return;
+      }
+      if (!currentSwo) {
+        if (showMsg) document.getElementById('statusText').textContent = 'Chưa có mã SWO để lưu.';
+        return;
+      }
+      const record = {
+        locked: !!currentLocked,
+        pdfExported: !!currentPdfExported,
+        status: currentPdfExported ? 'exported' : (currentLocked ? 'locked' : 'draft'),
+        invoiceNo: (document.getElementById('invoiceNoInp')?.value || '').trim().toUpperCase(),
+        shipDate: (document.getElementById('shipDateInp')?.value || '').trim(),
+        updatedAt: formatNowStamp()
+      };
+      ROLES.forEach(role => {
+        record[role] = {
+          name: document.getElementById('name_' + role).value.trim(),
+          time: document.getElementById('time_' + role).value.trim()
+        };
+      });
+      localStorage.setItem(STAMP_PREFIX + currentSwo.toUpperCase(), JSON.stringify(record));
+      updateSavedSwoCount();
+      if (showMsg) document.getElementById('statusText').textContent = 'Đã lưu dấu ký cho ' + currentSwo;
+    }
+
+    function restoreRecord(swo, fallbackDateText) {
+      currentLocked = false;
+      currentPdfExported = false;
+      ROLES.forEach(role => {
+        pads[role].manualDrawn = false;
+        document.getElementById('name_' + role).value = '';
+        document.getElementById('time_' + role).value = role === 'issue' ? (fallbackDateText || '') : '';
+      });
+
+      if (document.getElementById('invoiceNoInp')) document.getElementById('invoiceNoInp').value = '';
+      if (document.getElementById('shipDateInp')) document.getElementById('shipDateInp').value = '';
+      const raw = localStorage.getItem(STAMP_PREFIX + swo.toUpperCase());
+      if (raw) {
+        try {
+          const record = JSON.parse(raw);
+          ROLES.forEach(role => {
+            if (record[role]) {
+              document.getElementById('name_' + role).value = record[role].name || '';
+              document.getElementById('time_' + role).value = record[role].time || '';
+            }
+          });
+          if (document.getElementById('invoiceNoInp')) document.getElementById('invoiceNoInp').value = record.invoiceNo || '';
+          if (document.getElementById('shipDateInp')) document.getElementById('shipDateInp').value = record.shipDate || '';
+          currentPdfExported = !!record.pdfExported || record.status === 'exported';
+          const checkSignedBoth = !!(record.check && String(record.check.name || '').trim() && String(record.check.time || '').trim());
+          currentLocked = typeof record.locked === 'boolean' ? record.locked : (currentPdfExported || checkSignedBoth);
+        } catch (e) {}
+      }
+      renderShipMetaToSheet();
+      ROLES.forEach(drawRedCircleStamp);
+      applySwoLockUI();
+      updateExportPdfButton();
+      updateSavedSwoCount();
+    }
+
+    function applySwoLockUI() {
+      const btn = document.getElementById('btnToggleLock');
+      const badge = document.getElementById('lockBadge');
+      if (btn) {
+        if (currentLocked) {
+          btn.className = 'btn btn-unlock';
+          btn.textContent = '🔓 Mở khóa sửa';
+        } else {
+          btn.className = 'btn btn-lock';
+          btn.textContent = '🔒 Khóa dấu';
+        }
+      }
+      if (badge) {
+        if (currentPdfExported && currentLocked) {
+          badge.className = 'lock-badge lk-exported';
+          badge.textContent = '🔒 Đã xuất PDF & Khóa';
+        } else if (currentLocked) {
+          badge.className = 'lock-badge lk-locked';
+          badge.textContent = '🔒 Đang khóa';
+        } else if (currentPdfExported) {
+          badge.className = 'lock-badge lk-open';
+          badge.textContent = '🔓 Mở sửa (Đã xuất PDF)';
+        } else {
+          badge.className = 'lock-badge lk-open';
+          badge.textContent = '🔓 Bản nháp (Đang mở)';
+        }
+      }
+      ROLES.forEach(role => {
+        const nEl = document.getElementById('name_' + role);
+        const tEl = document.getElementById('time_' + role);
+        if (nEl) nEl.disabled = currentLocked;
+        if (tEl) tEl.disabled = currentLocked;
+        if (pads[role] && pads[role].canvas) {
+          pads[role].canvas.classList.toggle('pad-locked', currentLocked);
+        }
+      });
+      document.querySelectorAll('.sign-inputs-panel .btn-now, .sign-table .btn-clear').forEach(el => {
+        el.disabled = currentLocked;
+      });
+      ['invoiceNoInp', 'shipDateInp'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = currentLocked;
+      });
+      const btnSave = document.getElementById('btnSaveStamp');
+      const btnClear = document.getElementById('btnClearAll');
+      if (btnSave) btnSave.disabled = currentLocked;
+      if (btnClear) btnClear.disabled = currentLocked;
+    }
+
+    function toggleLockSwo() {
+      const statusEl = document.getElementById('statusText');
+      if (currentLocked) {
+        const msg = currentPdfExported
+          ? 'Phiếu này đã xuất PDF & khóa. Bạn có chắc muốn mở khóa để chỉnh sửa lại dấu ký?'
+          : 'Mở khóa để tiếp tục chỉnh sửa dấu ký trên phiếu này?';
+        if (!confirm(msg)) return;
+        currentLocked = false;
+        if (currentSwo) saveCurrentRecord(false, true);
+        applySwoLockUI();
+        if (statusEl) statusEl.textContent = '🔓 Đã mở khóa sửa dấu ký' + (currentSwo ? ' (' + currentSwo + ')' : '') + '.';
+      } else {
+        currentLocked = true;
+        if (currentSwo) saveCurrentRecord(false, true);
+        applySwoLockUI();
+        if (statusEl) statusEl.textContent = '🔒 Đã khóa dấu ký' + (currentSwo ? ' (' + currentSwo + ')' : '') + ' để tránh sửa nhầm.';
+      }
+    }
+
+    function getSwoTrashMap() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(SWO_TRASH_KEY) || '{}');
+        return (obj && typeof obj === 'object') ? obj : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveSwoTrashMap(mapObj) {
+      localStorage.setItem(SWO_TRASH_KEY, JSON.stringify(mapObj));
+    }
+
+    function getAllSavedSwos() {
+      const out = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(STAMP_PREFIX)) continue;
+        const swo = k.slice(STAMP_PREFIX.length);
+        try {
+          const rec = JSON.parse(localStorage.getItem(k) || '{}');
+          const pdfExp = !!rec.pdfExported || rec.status === 'exported';
+          const lk = typeof rec.locked === 'boolean' ? rec.locked : pdfExp;
+          const st = pdfExp ? 'exported' : (lk ? 'locked' : 'draft');
+          out.push({
+            swo,
+            issue: (rec.issue && rec.issue.name) || '',
+            exec: (rec.exec && rec.exec.name) || '',
+            check: (rec.check && rec.check.name) || '',
+            invoiceNo: rec.invoiceNo || '',
+            shipDate: rec.shipDate || '',
+            locked: lk,
+            pdfExported: pdfExp,
+            status: st,
+            updatedAt: rec.updatedAt || ''
+          });
+        } catch (e) {}
+      }
+      out.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '') || a.swo.localeCompare(b.swo));
+      return out;
+    }
+
+    function getAllTrashedSwos() {
+      const mapObj = getSwoTrashMap();
+      const out = Object.keys(mapObj).map(swo => {
+        const rec = mapObj[swo] || {};
+        const pdfExp = !!rec.pdfExported || rec.status === 'exported';
+        const lk = typeof rec.locked === 'boolean' ? rec.locked : pdfExp;
+        const st = pdfExp ? 'exported' : (lk ? 'locked' : 'draft');
+        return {
+          swo,
+          issue: (rec.issue && rec.issue.name) || '',
+          exec: (rec.exec && rec.exec.name) || '',
+          check: (rec.check && rec.check.name) || '',
+          invoiceNo: rec.invoiceNo || '',
+          shipDate: rec.shipDate || '',
+          locked: lk,
+          pdfExported: pdfExp,
+          status: st,
+          deletedAt: rec.deletedAt || ''
+        };
+      });
+      out.sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || '') || a.swo.localeCompare(b.swo));
+      return out;
+    }
+
+    function updateSavedSwoCount() {
+      const ac = getAllSavedSwos().length;
+      const tc = getAllTrashedSwos().length;
+      const el = document.getElementById('savedSwoCnt');
+      if (el) el.textContent = String(ac);
+      const aEl = document.getElementById('swoActiveCnt');
+      if (aEl) aEl.textContent = String(ac);
+      const tEl = document.getElementById('swoTrashCnt');
+      if (tEl) tEl.textContent = String(tc);
+    }
+
+    function switchSwoTab(mode) {
+      swoModalView = mode === 'trash' ? 'trash' : 'active';
+      const a = document.getElementById('tabSwoActive');
+      const t = document.getElementById('tabSwoTrash');
+      if (a) a.classList.toggle('act', swoModalView === 'active');
+      if (t) t.classList.toggle('act', swoModalView === 'trash');
+      renderSavedSwosTable();
+    }
+
+    function openSavedSwosModal() {
+      renderSavedSwosTable();
+      document.getElementById('savedSwoModal').classList.add('open');
+    }
+
+    function closeSavedSwosModal() {
+      document.getElementById('savedSwoModal').classList.remove('open');
+    }
+
+    function renderSavedSwosTable() {
+      updateSavedSwoCount();
+      const q = (document.getElementById('savedSwoSearch').value || '').trim().toLowerCase();
+      const flt = document.getElementById('savedSwoFilter').value;
+      const tb = document.getElementById('savedSwoTbody');
+      const src = swoModalView === 'trash' ? getAllTrashedSwos() : getAllSavedSwos();
+      const list = src.filter(it => {
+        if (flt !== 'all' && it.status !== flt) return false;
+        if (!q) return true;
+        return [it.swo, it.issue, it.exec, it.check, it.invoiceNo].join(' ').toLowerCase().includes(q);
+      });
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px">' + (swoModalView === 'trash' ? 'Thùng rác đang trống.' : 'Chưa có phiếu / dấu ký SWO nào phù hợp trên máy này.') + '</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map(it => {
+        const isCur = swoModalView === 'active' && currentSwo && currentSwo.toUpperCase() === it.swo.toUpperCase();
+        const stBadge = it.status === 'exported'
+          ? '<span class="lock-badge lk-exported">✅ Đã xuất PDF' + (it.locked ? ' 🔒' : '') + '</span>'
+          : (it.status === 'locked'
+            ? '<span class="lock-badge lk-locked">🔒 Đã khóa</span>'
+            : '<span class="lock-badge lk-open">Bản nháp</span>');
+        const safeJsArg = escapeHtml(it.swo).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const actBtns = swoModalView === 'trash'
+          ? ('<button type="button" class="btn-rst-swo" onclick="restoreSavedSwo(\'' + safeJsArg + '\')">♻ Khôi phục</button>'
+            + '<button type="button" class="btn-del-swo" onclick="deleteForeverSavedSwo(\'' + safeJsArg + '\')">Xóa vĩnh viễn</button>')
+          : ('<button type="button" class="btn-open-swo" onclick="openSavedSwo(\'' + safeJsArg + '\')">Mở</button>'
+            + '<button type="button" class="btn-del-swo" onclick="deleteSavedSwo(\'' + safeJsArg + '\')">🗑 Xóa</button>');
+        const signs = [it.issue || '-', it.exec || '-', it.check || '-'].join(' / ')
+          + (it.invoiceNo ? '<div style="font-size:10.5px;color:#0f4c81"><b>' + escapeHtml(it.invoiceNo) + '</b>' + (it.shipDate ? ' · ' + escapeHtml(fmtDateDMY_1524(it.shipDate)) : '') + '</div>' : '');
+        const timeTxt = swoModalView === 'trash'
+          ? '<span style="color:#b91c1c;font-weight:700">Xóa: ' + escapeHtml(it.deletedAt || '-') + '</span>'
+          : escapeHtml(it.updatedAt || '-');
+        return '<tr class="' + (isCur ? 'cur-swo' : '') + '">'
+          + '<td><b>' + escapeHtml(it.swo) + '</b></td>'
+          + '<td>' + signs + '</td>'
+          + '<td>' + stBadge + '</td>'
+          + '<td style="font-size:11.5px">' + timeTxt + '</td>'
+          + '<td style="white-space:nowrap">' + actBtns + '</td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    function openSavedSwo(swo) {
+      closeSavedSwosModal();
+      const inp = document.getElementById('swoInput');
+      if (inp) inp.value = swo;
+      const apiUrl = (document.getElementById('apiUrlInput').value || '').trim();
+      if (apiUrl) {
+        loadSWO();
+      } else {
+        currentSwo = swo;
+        restoreRecord(swo, '');
+        document.getElementById('statusText').textContent = 'Đã khôi phục dấu ký ' + swo + ' (offline).';
+      }
+    }
+
+    function deleteSavedSwo(swo) {
+      const code = String(swo || '').toUpperCase();
+      const key = STAMP_PREFIX + code;
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      if (!confirm('Bạn có chắc chắn muốn xóa không ?\n\nPhiếu SWO: ' + code + '\n(Sẽ chuyển vào Thùng rác và có thể khôi phục lại.)')) return;
+      let rec = {};
+      try { rec = JSON.parse(raw) || {}; } catch (e) { rec = {}; }
+      rec.deletedAt = formatNowStamp();
+      const trashMap = getSwoTrashMap();
+      trashMap[code] = rec;
+      saveSwoTrashMap(trashMap);
+      localStorage.removeItem(key);
+      if (currentSwo && currentSwo.toUpperCase() === code) {
+        currentLocked = false;
+        currentPdfExported = false;
+        ROLES.forEach(r => {
+          document.getElementById('name_' + r).value = '';
+          document.getElementById('time_' + r).value = '';
+          pads[r].manualDrawn = false;
+          drawRedCircleStamp(r);
+        });
+        if (document.getElementById('invoiceNoInp')) document.getElementById('invoiceNoInp').value = '';
+        if (document.getElementById('shipDateInp')) document.getElementById('shipDateInp').value = '';
+        renderShipMetaToSheet();
+        applySwoLockUI();
+        updateExportPdfButton();
+      }
+      renderSavedSwosTable();
+      document.getElementById('statusText').textContent = '🗑 Đã chuyển phiếu SWO ' + code + ' vào Thùng rác.';
+    }
+
+    function restoreSavedSwo(swo) {
+      const code = String(swo || '').toUpperCase();
+      const trashMap = getSwoTrashMap();
+      if (!trashMap[code]) return;
+      if (!confirm('Khôi phục phiếu SWO "' + code + '" từ Thùng rác về Danh sách phiếu?')) return;
+      const rec = trashMap[code];
+      delete rec.deletedAt;
+      localStorage.setItem(STAMP_PREFIX + code, JSON.stringify(rec));
+      delete trashMap[code];
+      saveSwoTrashMap(trashMap);
+      renderSavedSwosTable();
+      document.getElementById('statusText').textContent = '♻ Đã khôi phục phiếu SWO ' + code + ' về Danh sách phiếu.';
+    }
+
+    function deleteForeverSavedSwo(swo) {
+      const code = String(swo || '').toUpperCase();
+      const trashMap = getSwoTrashMap();
+      if (!trashMap[code]) return;
+      if (!confirm('Xóa VĨNH VIỄN phiếu SWO "' + code + '" khỏi Thùng rác? Thao tác này không thể khôi phục!')) return;
+      delete trashMap[code];
+      saveSwoTrashMap(trashMap);
+      renderSavedSwosTable();
+    }
+
+    function openExecTab() {
+      const apiUrl = document.getElementById('apiUrlInput').value.trim();
+      const swo = document.getElementById('swoInput').value.trim().toUpperCase();
+      if (!apiUrl) {
+        document.getElementById('statusText').textContent = 'Vui lòng dán link /exec trước.';
+        return;
+      }
+      localStorage.setItem('spr1524_exec_url', apiUrl);
+      const sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+      const target = swo ? `${apiUrl}${sep}swo=${encodeURIComponent(swo)}` : apiUrl;
+      window.open(target, '_blank');
+    }
+
+    function exportLandscapeA4() {
+      const mustSign = document.getElementById('requireSignCheck').checked;
+      if (mustSign && !ROLES.every(isRoleStamped)) {
+        document.getElementById('statusText').textContent = 'Cần nhập tên đủ 3 ô Phát hành / Thực hiện / Xác nhận trước khi in.';
+        return;
+      }
+      saveCurrentRecord(false);
+
+      const sheet = document.querySelector('.sheet-a4');
+      ROLES.forEach(role => {
+        if (!pads[role].manualDrawn) drawRedCircleStamp(role);
+      });
+      fitTableCellsToWidth(6, 8.5);
+
+      const targetHeight = 775;
+      const currentHeight = sheet.scrollHeight || sheet.offsetHeight || 1;
+      const fitZoom = currentHeight > targetHeight
+        ? Math.max(0.82, +(targetHeight / currentHeight).toFixed(3))
+        : 1;
+
+      const prevZoom = sheet.style.zoom || '';
+      sheet.style.zoom = String(fitZoom);
+
+      const restoreAfterPrint = () => {
+        sheet.style.zoom = prevZoom;
+        requestAnimationFrame(() => {
+          ROLES.forEach(role => {
+            if (!pads[role].manualDrawn) drawRedCircleStamp(role);
+          });
+          fitTableCellsToWidth(7, 10.5);
+        });
+        window.removeEventListener('afterprint', restoreAfterPrint);
+      };
+      window.addEventListener('afterprint', restoreAfterPrint);
+
+      window.print();
+      setTimeout(restoreAfterPrint, 1200);
+    }
+    // Sửa mảng 8 số này theo ý bạn (tổng nên = 100)
+    const ITEM_COL_WIDTHS = [4, 23, 13, 25, 4, 18, 5, 6];
+
+    function setCustomItemColWidths(widths = ITEM_COL_WIDTHS) {
+  const table = document.querySelector('table.items-table');
+  if (!table) return;
+
+  table.style.width = '100%';
+  table.style.maxWidth = '100%';
+  table.style.tableLayout = 'fixed';
+
+  const cols = table.querySelectorAll('colgroup col');
+  const sum = widths.reduce((a, b) => a + (Number(b) || 0), 0) || 100;
+
+  cols.forEach((col, idx) => {
+    const val = Number(widths[idx]);
+    if (!Number.isNaN(val)) {
+      // Chuẩn hóa nhẹ nếu tổng lệch 100% để bảng luôn chạm sát 2 mép
+      const pct = (val / sum) * 100;
+      col.style.width = `${pct.toFixed(2)}%`;
+    }
+  });
+}
+    function isRoleStampedSafe(role) {
+  if (typeof isRoleStamped === 'function') return isRoleStamped(role);
+  const nameEl = document.getElementById(`sign_${role}_name`) || document.querySelector(`[data-role="${role}"]`);
+  const canvas = document.getElementById(`pad_${role}`) || document.getElementById(`canvas_${role}`);
+  const hasName = !!(nameEl && String(nameEl.value || nameEl.textContent || '').trim());
+  const hasCanvas = !!(canvas && canvas.dataset && canvas.dataset.hasInk === '1');
+  return hasName || hasCanvas;
+}
+
+function updateExportPdfButton() {
+  const btn = document.getElementById('btnExportPdf');
+  if (!btn) return;
+  const roles = (typeof ROLES !== 'undefined' && Array.isArray(ROLES))
+    ? ROLES
+    : ['phat_hanh', 'thuc_hien', 'xac_nhan'];
+  const allSigned = roles.every(isRoleStampedSafe);
+
+  btn.disabled = !allSigned;
+  btn.setAttribute('aria-disabled', String(!allSigned));
+  btn.style.opacity = allSigned ? '1' : '0.45';
+  btn.style.cursor = allSigned ? 'pointer' : 'not-allowed';
+  btn.title = allSigned
+    ? 'Xuất PDF và gửi email'
+    : 'Cần ký đủ 3 ô (Phát hành / Thực hiện / Xác nhận) trước khi xuất PDF';
+}
+function sanitizeFilePart(val, fallback = 'NA') {
+  return String(val || fallback)
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '_')
+    .replace(/\s+/g, '_');
+}
+
+function buildPdfFileName() {
+  const tenHang = sanitizeFilePart(document.getElementById('h_model')?.textContent, 'MODEL');
+  const serNo = sanitizeFilePart(document.getElementById('h_serial')?.textContent, 'SERIAL');
+  return `SPR_${tenHang}_${serNo}.pdf`;
+}
+
+async function exportAndEmailPdf() {
+  const statusEl = document.getElementById('statusText');
+  if (typeof updateExportPdfButton === 'function') updateExportPdfButton();
+
+  const btn = document.getElementById('btnExportPdf');
+  if (btn && btn.disabled) {
+    if (statusEl) statusEl.textContent = 'Chưa đủ 3 chữ ký — không thể xuất PDF.';
+    return;
+  }
+
+  const apiUrlEl = document.getElementById('apiUrlInput') || document.getElementById('webAppUrl');
+  const apiUrl = (apiUrlEl?.value || '').trim();
+  const swo = (document.getElementById('h_swo')?.textContent || document.getElementById('swoInput')?.value || '').trim();
+  const fileName = buildPdfFileName();
+  const sheet = document.querySelector('.sheet-a4');
+
+  if (typeof saveCurrentRecord === 'function') saveCurrentRecord(false);
+  if (statusEl) statusEl.textContent = `Đang tạo ${fileName}...`;
+
+  const prevZoom = sheet.style.zoom || '';
+  sheet.style.zoom = '1';
+  if (typeof fitTableCellsToWidth === 'function') fitTableCellsToWidth(6, 8.5);
+
+  document.body.classList.add('exporting-pdf');
+  let canvas;
+  try {
+    canvas = await html2canvas(sheet, {
+      scale: 1.5,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      ignoreElements: (el) => {
+        if (!el || el.nodeType !== 1) return false;
+        const inSignArea = !!el.closest('.sign-wrap, .sign-table, .sign-box');
+        if (!inSignArea) return false;
+        const tag = el.tagName;
+        const text = (el.textContent || '').trim();
+        return (['BUTTON', 'A', 'SPAN'].includes(tag) && /^xóa$/i.test(text)) ||
+          el.classList.contains('btn-clear') ||
+          el.classList.contains('btn-clear-sign');
+      }
+    });
+  } finally {
+    document.body.classList.remove('exporting-pdf');
+    sheet.style.zoom = prevZoom;
+    if (typeof fitTableCellsToWidth === 'function') {
+      requestAnimationFrame(() => fitTableCellsToWidth(7, 10.5));
+    }
+  }
+  sheet.style.zoom = prevZoom;
+  if (typeof fitTableCellsToWidth === 'function') {
+    requestAnimationFrame(() => fitTableCellsToWidth(7, 10.5));
+  }
+
+  const { jsPDF } = window.jspdf;
+const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+const pageW = pdf.internal.pageSize.getWidth();
+const pageH = pdf.internal.pageSize.getHeight();
+const margin = 4;
+const maxW = pageW - margin * 2;
+const maxH = pageH - margin * 2;
+
+const imgData = canvas.toDataURL('image/jpeg', 0.92);
+const drawW = maxW;
+const drawH = (canvas.height * drawW) / canvas.width;
+
+if (drawH <= maxH) {
+  pdf.addImage(imgData, 'JPEG', margin, margin, drawW, drawH);
+} else {
+  const fitRatio = Math.min(maxW / canvas.width, maxH / canvas.height);
+  const fitW = canvas.width * fitRatio;
+  const fitH = canvas.height * fitRatio;
+  pdf.addImage(imgData, 'JPEG', (pageW - fitW) / 2, margin, fitW, fitH);
+}
+
+  pdf.save(fileName);
+  currentPdfExported = true;
+  currentLocked = true;
+  if (currentSwo) saveCurrentRecord(false, true);
+  applySwoLockUI();
+
+  if (!apiUrl) {
+    if (statusEl) statusEl.textContent = `Đã lưu ${fileName} (chưa dán link /exec để gửi mail).`;
+    return;
+  }
+
+  const dataUri = pdf.output('datauristring') || '';
+  const base64Pdf = dataUri.includes(',') ? dataUri.split(',')[1] : '';
+  if (!base64Pdf) {
+    if (statusEl) statusEl.textContent = `Đã lưu ${fileName}, nhưng không tách được dữ liệu PDF để gửi mail.`;
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = `Đang gửi ${fileName} tới factory@sanki-vn.com...`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    await fetch(apiUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        action: 'send_spr1524_pdf',
+        to: 'factory@sanki-vn.com',
+        swo,
+        invoiceNo: (document.getElementById('invoiceNoInp')?.value || '').trim().toUpperCase(),
+        shipDate: fmtDateDMY_1524(document.getElementById('shipDateInp')?.value || ''),
+        fileName,
+        pdfBase64: base64Pdf
+      })
+    });
+
+    if (statusEl) statusEl.textContent = `Đã xuất ${fileName} và gửi yêu cầu tới factory@sanki-vn.com.`;
+  } catch (err) {
+    const isAbort = err && err.name === 'AbortError';
+    if (statusEl) {
+      statusEl.textContent = isAbort
+        ? `Đã lưu ${fileName}, nhưng gửi mail quá thời gian chờ (30s).`
+        : `Đã lưu ${fileName}, nhưng gửi mail lỗi: ${(err && err.message) || err}`;
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+    async function loadSWO() {
+      const apiUrl = document.getElementById('apiUrlInput').value.trim();
+      const swo = document.getElementById('swoInput').value.trim().toUpperCase();
+      const statusEl = document.getElementById('statusText');
+
+      if (!apiUrl) {
+        statusEl.textContent = 'Vui lòng dán link /exec của Apps Script.';
+        return;
+      }
+      if (!swo) {
+        statusEl.textContent = 'Vui lòng nhập mã SWO.';
+        return;
+      }
+
+      localStorage.setItem('spr1524_exec_url', apiUrl);
+      if (!document.getElementById('swoList').options.length) {
+        loadSwoSuggestions();
+      }
+      statusEl.textContent = 'Đang tải ' + swo + '...';
+
+      const applyPayload = (data) => {
+        if (!data || !data.ok) {
+          statusEl.textContent = (data && data.error) || 'Không tìm thấy dữ liệu.';
+          return;
+        }
+        currentSwo = data.header.swo || swo;
+        renderForm(data.header, data.items);
+        restoreRecord(currentSwo, data.header.ngaySXText || '');
+        statusEl.textContent = `Đã tải ${currentSwo} (${data.items.length} dòng)`;
+      };
+
+      const sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const res = await fetch(`${apiUrl}${sep}swo=${encodeURIComponent(swo)}`, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        const text = await res.text();
+        if (text.trim().startsWith('<')) {
+          throw new Error('HTML_AUTH');
+        }
+        applyPayload(JSON.parse(text));
+      } catch (err) {
+        clearTimeout(timer);
+
+        // Fallback JSONP giống loadSwoSuggestions() để vượt CORS trên Google Workspace
+        const cbName = 'spr1524_swo_cb_' + Date.now();
+        const script = document.createElement('script');
+        let finished = false;
+
+        function cleanup() {
+          clearTimeout(jsonpTimer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        const jsonpTimer = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          statusEl.textContent = 'Hết giờ tải ' + swo + ' (kiểm tra quyền /exec).';
+        }, 20000);
+
+        window[cbName] = (data) => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          applyPayload(data);
+        };
+
+        script.onerror = () => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          statusEl.textContent = 'Lỗi kết nối JSONP (kiểm tra đăng nhập /exec).';
+        };
+
+        script.src = `${apiUrl}${sep}swo=${encodeURIComponent(swo)}&callback=${encodeURIComponent(cbName)}`;
+        document.body.appendChild(script);
+      }
+    }
+
+    function renderForm(header, items) {
+      document.getElementById('h_swo').textContent = header.swo || '';
+      document.getElementById('h_serial').textContent = header.serialNo || '';
+      document.getElementById('h_date').textContent = header.ngaySXText || '';
+      document.getElementById('h_model').textContent = header.maSP || '';
+      document.getElementById('h_lot').textContent = header.tongSoLuongLo ?? '';
+      document.getElementById('h_req').textContent = header.soLuongYeuCau ?? '';
+      document.getElementById('h_run_count').textContent =
+  header.lanThucHien || header.soLanThucHien || header.lanThucHienText || '';
+
+      const tbody = document.getElementById('itemsBody');
+      tbody.innerHTML = '';
+
+      items.forEach(it => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="c-center">${it.no ?? ''}</td>
+          <td>${escapeHtml(it.maLK || '')}</td>
+          <td class="c-center">${escapeHtml(it.tenJP || '')}</td>
+          <td>${escapeHtml(it.quanLyId || '')}</td>
+          <td class="c-center">${it.dinhMuc ?? ''}</td>
+          <td>${escapeHtml(it.invoice || '')}</td>
+          <td class="c-center">${it.soLuong ?? ''}</td>
+          <td class="c-center">${escapeHtml(it.ghiChu || '')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+requestAnimationFrame(() => fitTableCellsToWidth(7, 10.5));
+    }
+   function fitTableCellsToWidth(minPx = 7, maxPx = 10.5) {
+  const cells = document.querySelectorAll('#itemsBody td');
+  const bigCols = new Set([1, 2, 3, 4, 5, 6]); // Cột 2, 3, 4, 5, 6, 7 (0-based)
+  const centerCols = new Set([0, 4, 6, 7]);    // Giữ căn giữa cho No., Định mức, Số lượng, Mã ID
+
+  cells.forEach((td) => {
+    const idx = td.cellIndex;
+
+    if (centerCols.has(idx)) {
+      td.style.textAlign = 'center';
+      td.style.verticalAlign = 'middle';
+    }
+
+    // Cột 0 (No.) và cột 7 (Mã ID) giữ gọn như cũ
+    if (idx === 0 || idx === 7) return;
+
+    const colMinPx = bigCols.has(idx) ? Math.max(minPx, 10) : minPx;
+    const colMaxPx = bigCols.has(idx) ? Math.max(maxPx, 11) : maxPx;
+
+    let size = colMaxPx;
+    td.style.fontSize = size + 'px';
+    td.style.whiteSpace = idx === 4 || idx === 6 ? 'normal' : 'nowrap';
+
+    let guard = 0;
+    while (td.scrollWidth > td.clientWidth + 0.5 && size > colMinPx && guard < 20) {
+      size = Math.max(colMinPx, +(size - 0.5).toFixed(1));
+      td.style.fontSize = size + 'px';
+      guard++;
+    }
+
+    if (td.scrollWidth > td.clientWidth + 0.5) {
+      td.style.whiteSpace = 'normal';
+      td.style.lineHeight = bigCols.has(idx) ? '1.12' : '1.05';
+      td.style.fontSize = colMinPx + 'px';
+    }
+  });
+}
+    function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+async function loadSwoSuggestions() {
+  const apiUrl = document.getElementById('apiUrlInput').value.trim();
+  const statusEl = document.getElementById('statusText');
+  const sel = document.getElementById('swoSelect');
+  const dl = document.getElementById('swoList');
+  if (!apiUrl) {
+    statusEl.textContent = 'Chưa có link /exec.';
+    return;
+  }
+
+  localStorage.setItem('spr1524_exec_url', apiUrl);
+  statusEl.textContent = 'Đang nạp danh sách SWO...';
+
+  const applyList = (data) => {
+    if (!data || !data.ok || !Array.isArray(data.items)) {
+      statusEl.textContent = (data && data.error) || 'Không lấy được danh sách SWO.';
+      return;
+    }
+    if (dl) {
+      dl.innerHTML = data.items.map(code => `<option value="${escapeHtml(code)}"></option>`).join('');
+    }
+    if (sel) {
+      sel.innerHTML = '<option value="">-- Chọn SWO --</option>' +
+        data.items.map(code => `<option value="${escapeHtml(code)}">${escapeHtml(code)}</option>`).join('');
+    }
+    statusEl.textContent = `Đã nạp ${data.items.length} mã SWO.`;
+  };
+
+  const sep = apiUrl.indexOf('?') === -1 ? '?' : '&';
+  try {
+    const res = await fetch(`${apiUrl}${sep}list=swo`, { method: 'GET', redirect: 'follow' });
+    const text = await res.text();
+    if (text.trim().startsWith('<')) {
+      statusEl.textContent = 'Bị chặn HTML/đăng nhập khi tải DS SWO.';
+      return;
+    }
+    applyList(JSON.parse(text));
+  } catch (err) {
+    const cbName = 'spr1524_list_cb_' + Date.now();
+    const script = document.createElement('script');
+    const timer = setTimeout(() => {
+      cleanup();
+      statusEl.textContent = 'Lỗi tải DS SWO: ' + (err && err.message ? err.message : err);
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => { cleanup(); applyList(data); };
+    script.onerror = () => {
+      cleanup();
+      statusEl.textContent = 'Lỗi tải DS SWO (kiểm tra quyền /exec).';
+    };
+    script.src = `${apiUrl}${sep}list=swo&callback=${encodeURIComponent(cbName)}`;
+    document.body.appendChild(script);
+  }
+}    window.addEventListener('DOMContentLoaded', () => {
+  const urlInput = document.getElementById('apiUrlInput');
+  urlInput.addEventListener('change', loadSwoSuggestions);
+
+  const savedUrl = localStorage.getItem('spr1524_exec_url');
+  if (savedUrl) {
+    urlInput.value = savedUrl;
+    loadSwoSuggestions();
+  }
+  initPads();
+  ROLES.forEach(drawRedCircleStamp);
+  applySwoLockUI();
+  updateExportPdfButton();
+  updateSavedSwoCount();
+});
+  </script>
+</body>
+</html>
