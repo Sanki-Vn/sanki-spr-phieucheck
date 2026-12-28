@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SPR-1525 | PEF-L_AG インライン タイプ — Phiếu Check Quy Trình (6 PCS)</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:90px}
@@ -160,12 +161,12 @@ main.form-locked button:not(.wf-keep):disabled{opacity:.55!important;cursor:not-
 .rec-table tr.cur-row{background:#eff6ff}
 
 /* Loading overlay */
-.loader{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:2000;align-items:center;justify-content:center}
+.loader{display:none;position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:2000;align-items:center;justify-content:center}
 .loader.open{display:flex}
 .loader-card{background:#fff;padding:22px 28px;border-radius:12px;text-align:center;font-weight:700;color:#0f4c81;box-shadow:0 10px 25px rgba(0,0,0,.25)}
 
 #print-area{display:none}
-#pdf-stage{position:fixed;left:-99999px;top:0;width:274mm;background:#fff}
+#pdf-stage{display:none;position:absolute;left:0;top:0;width:274mm;background:#fff;z-index:1500;pointer-events:none}
 
 /* ================= A4 LANDSCAPE PRINT SHEET (GIỮ NGUYÊN ĐỊNH DẠNG PHIẾU TRƯỚC) ================= */
 .a4{width:274mm;background:#fff;color:#000;font-family:"MS PGothic","Noto Sans JP","DejaVu Sans",Arial,sans-serif;border:1.5px solid #000;margin:0 auto}
@@ -864,33 +865,154 @@ async function pushRecordToCloud(rec) {
   }
 }
 
+function isCanvasBlank_(canvas) {
+  if (!canvas || canvas.width < 10 || canvas.height < 10) return true;
+  try {
+    const pw = 120, ph = 85;
+    const probe = document.createElement("canvas");
+    probe.width = pw;
+    probe.height = ph;
+    const pctx = probe.getContext("2d");
+    if (!pctx) return false;
+    pctx.fillStyle = "#ffffff";
+    pctx.fillRect(0, 0, pw, ph);
+    pctx.imageSmoothingEnabled = true;
+    pctx.drawImage(canvas, 0, 0, pw, ph);
+    const data = pctx.getImageData(0, 0, pw, ph).data;
+    let nonWhite = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] < 248 || data[i + 1] < 248 || data[i + 2] < 248) {
+        nonWhite++;
+        if (nonWhite >= 12) return false;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function waitPaintAndFonts_(ms) {
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
+    }
+  } catch (e) {}
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms || 150))));
+}
+
+async function renderElToCanvasSafe_(el, stageWidthCss) {
+  if (!el) throw new Error("Không dựng được nội dung trang A4 để xuất PDF.");
+  el.style.margin = "0";
+  const rect = el.getBoundingClientRect();
+  const capW = Math.max(Math.ceil(rect.width), Math.ceil(el.scrollWidth), 1000) + 2;
+  const capH = Math.max(Math.ceil(rect.height), Math.ceil(el.scrollHeight), 600) + 2;
+  const scales = [1.5, 1.25, 1.0];
+  let lastErr = null;
+  for (let i = 0; i < scales.length; i++) {
+    const sc = scales[i];
+    try {
+      const canvas = await html2canvas(el, {
+        scale: sc,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+        scrollX: 0,
+        scrollY: 0,
+        x: 0,
+        y: 0,
+        width: capW,
+        height: capH,
+        windowWidth: Math.max(capW + 40, 1120),
+        windowHeight: Math.max(capH + 40, 800),
+        onclone: function(doc) {
+          doc.querySelectorAll(".topbar,.wrap,.modal,.loader,#print-area").forEach(function(n) {
+            n.style.display = "none";
+          });
+          doc.documentElement.style.margin = "0";
+          doc.documentElement.style.padding = "0";
+          doc.body.style.margin = "0";
+          doc.body.style.padding = "0";
+          doc.body.style.background = "#ffffff";
+          const ps = doc.getElementById("pdf-stage");
+          if (ps) {
+            ps.style.display = "block";
+            ps.style.position = "static";
+            ps.style.left = "0";
+            ps.style.top = "0";
+            ps.style.margin = "0";
+            ps.style.padding = "0";
+            ps.style.width = stageWidthCss;
+            ps.style.background = "#ffffff";
+            if (ps.firstElementChild) {
+              ps.firstElementChild.style.margin = "0";
+            }
+          }
+        }
+      });
+      if (!isCanvasBlank_(canvas)) return canvas;
+      lastErr = new Error("Canvas bị trắng ở scale " + sc);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error("Ảnh PDF tạo ra bị rỗng/trắng (" + ((lastErr && lastErr.message) || "lỗi chụp") + "). Hãy thử tải lại trang hoặc dùng nút 'In / Lưu PDF'.");
+}
+
+function sanitizePdfPart_(val, fb) {
+  return String(val || fb).trim().replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_");
+}
+
 async function generateAndEmailPDF() {
   if (!appCfg.apiUrl) {
-    setBanner("a-wait", "Phiếu đã được duyệt trên máy, nhưng chưa cài đặt URL Apps Script nên chưa thể gửi Email tự động. Bạn vẫn có thể bấm <b>In / Lưu PDF</b> thủ công.");
+    setBanner("a-wait", "Phiếu đã được lưu trên máy, nhưng chưa cài đặt URL Apps Script nên chưa thể gửi Email tự động. Bạn vẫn có thể bấm <b>In / Lưu PDF</b> thủ công.");
     return;
   }
-  if (typeof html2pdf === "undefined") {
+  if (typeof html2canvas === "undefined" || typeof window.jspdf === "undefined") {
     alert("Không tải được thư viện tạo PDF (kiểm tra kết nối Internet). Bạn có thể dùng nút 'In / Lưu PDF' thủ công.");
     return;
   }
   showLoader("📄 Đang tạo file PDF A4 & gửi về Email...");
   const stage = $("pdf-stage");
+  const savedX = window.scrollX || window.pageXOffset || 0;
+  const savedY = window.scrollY || window.pageYOffset || 0;
+  const pdfName = "SPR-1525_PEF_LAG_" + sanitizePdfPart_(S.h.ser || S.id, "PHIEU") + ".pdf";
+
   stage.innerHTML = buildA4();
-  const pdfName = "SPR-1525_PEF-L_AG_" + (S.h.ser || S.id) + ".pdf";
+  stage.style.display = "block";
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45000);
   try {
-    const opt = {
-      margin: 5,
-      filename: pdfName,
-      image: { type: "jpeg", quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
-    };
-    const dataUri = await html2pdf().set(opt).from(stage.firstElementChild).outputPdf("datauristring");
-    const base64 = dataUri.split(",")[1];
+    try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+    await waitPaintAndFonts_(150);
+
+    const el = stage.firstElementChild;
+    const canvas = await renderElToCanvasSafe_(el, "274mm");
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 4;
+    const maxW = pageW - margin * 2;
+    const maxH = pageH - margin * 2;
+    const imgData = canvas.toDataURL("image/jpeg", 0.94);
+    const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+    const drawW = canvas.width * ratio;
+    const drawH = canvas.height * ratio;
+    pdf.addImage(imgData, "JPEG", (pageW - drawW) / 2, (pageH - drawH) / 2, drawW, drawH);
+
+    const dataUri = pdf.output("datauristring") || "";
+    const base64 = dataUri.indexOf(",") >= 0 ? dataUri.split(",")[1] : "";
+    if (!base64 || base64.length < 5000) {
+      throw new Error("Dữ liệu PDF tạo ra quá nhỏ/rỗng — đã hủy gửi email.");
+    }
 
     const res = await fetch(appCfg.apiUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
+      signal: ctrl.signal,
       body: JSON.stringify({
         action: "send_pdf",
         sheetType: SHEET_TYPE,
@@ -904,13 +1026,20 @@ async function generateAndEmailPDF() {
         pdfBase64: base64
       })
     });
-    const json = await res.json();
+    const text = await res.text();
+    if (text.trim().startsWith("<")) throw new Error("Apps Script yêu cầu đăng nhập — kiểm tra quyền Anyone.");
+    const json = JSON.parse(text);
     if (!json || !json.ok) throw new Error((json && json.error) || "Gửi mail thất bại");
-    setBanner("a-ok", "<strong>Hoàn tất!</strong> Phiếu PEF-L_AG đã được duyệt, đồng bộ lên Google Sheets và <b>gửi file PDF về Email thành công</b>.");
+    const kb = Math.round((base64.length * 0.75) / 1024);
+    setBanner("a-ok", "<strong>Hoàn tất!</strong> Phiếu PEF-L_AG đã được duyệt, đồng bộ lên Google Sheets và <b>gửi file PDF (~" + kb + " KB) về Email thành công</b>.");
   } catch (err) {
-    setBanner("a-err", "Phiếu đã lưu lên Google Sheets, nhưng gửi Email gặp lỗi: " + esc(err.message) + ". Bạn có thể bấm nút <b>In / Lưu PDF</b> để xuất thủ công.");
+    const msg = (err && err.name === "AbortError") ? "Quá thời gian gửi email (45s)" : ((err && err.message) || err);
+    setBanner("a-err", "Phiếu đã lưu lên Google Sheets, nhưng tạo/gửi PDF gặp lỗi: " + esc(msg) + ". Bạn có thể bấm nút <b>In / Lưu PDF</b> để xuất thủ công.");
   } finally {
+    clearTimeout(timer);
     stage.innerHTML = "";
+    stage.style.display = "none";
+    try { window.scrollTo({ top: savedY, left: savedX, behavior: "instant" }); } catch (e) { window.scrollTo(savedX, savedY); }
     hideLoader();
   }
 }
@@ -1467,6 +1596,7 @@ function switchRecTab(mode) {
   recView = mode === "trash" ? "trash" : "active";
   if ($("tabRecActive")) $("tabRecActive").classList.toggle("act", recView === "active");
   if ($("tabRecTrash")) $("tabRecTrash").classList.toggle("act", recView === "trash");
+  if (recView === "trash" && $("recFilter")) $("recFilter").value = "all";
   renderRecTable();
 }
 

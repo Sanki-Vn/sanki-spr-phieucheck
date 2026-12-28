@@ -622,7 +622,7 @@ table.items-table {
         <input id="savedSwoSearch" type="text" placeholder="🔍 Tìm mã SWO hoặc tên người ký..." oninput="renderSavedSwosTable()" style="flex:1;min-width:200px;height:36px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px" />
         <select id="savedSwoFilter" onchange="renderSavedSwosTable()" style="height:36px;padding:0 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px">
           <option value="all">Tất cả</option>
-          <option value="draft">Bản nháp (xóa được)</option>
+          <option value="draft">Bản nháp</option>
           <option value="locked">Đã khóa</option>
           <option value="exported">Đã xuất PDF</option>
         </select>
@@ -1000,7 +1000,8 @@ table.items-table {
         try {
           const rec = JSON.parse(localStorage.getItem(k) || '{}');
           const pdfExp = !!rec.pdfExported || rec.status === 'exported';
-          const lk = typeof rec.locked === 'boolean' ? rec.locked : pdfExp;
+          const checkSignedBoth = !!(rec.check && String(rec.check.name || '').trim() && String(rec.check.time || '').trim());
+          const lk = typeof rec.locked === 'boolean' ? rec.locked : (pdfExp || checkSignedBoth);
           const st = pdfExp ? 'exported' : (lk ? 'locked' : 'draft');
           out.push({
             swo,
@@ -1025,7 +1026,8 @@ table.items-table {
       const out = Object.keys(mapObj).map(swo => {
         const rec = mapObj[swo] || {};
         const pdfExp = !!rec.pdfExported || rec.status === 'exported';
-        const lk = typeof rec.locked === 'boolean' ? rec.locked : pdfExp;
+        const checkSignedBoth = !!(rec.check && String(rec.check.name || '').trim() && String(rec.check.time || '').trim());
+          const lk = typeof rec.locked === 'boolean' ? rec.locked : (pdfExp || checkSignedBoth);
         const st = pdfExp ? 'exported' : (lk ? 'locked' : 'draft');
         return {
           swo,
@@ -1061,6 +1063,9 @@ table.items-table {
       const t = document.getElementById('tabSwoTrash');
       if (a) a.classList.toggle('act', swoModalView === 'active');
       if (t) t.classList.toggle('act', swoModalView === 'trash');
+      if (swoModalView === 'trash' && document.getElementById('savedSwoFilter')) {
+        document.getElementById('savedSwoFilter').value = 'all';
+      }
       renderSavedSwosTable();
     }
 

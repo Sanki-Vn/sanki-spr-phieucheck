@@ -206,13 +206,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hi
 .test-msg.err{display:block;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
 .test-msg.wait{display:block;background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
 
-.loader{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:2000;align-items:center;justify-content:center}
+.loader{display:none;position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:2000;align-items:center;justify-content:center}
 .loader.open{display:flex}
 .loader-card{background:#fff;padding:20px 26px;border-radius:12px;text-align:center;font-weight:700;color:var(--navy);box-shadow:0 10px 25px rgba(0,0,0,.25)}
 
 /* ================= A4 LANDSCAPE PRINT / PDF SHEET (様式-Q023 改2 — CỠ CHỮ LỚN TOÀN BẢNG, RÕ NÉT, KHÔNG TÔ MÀU NỀN) ================= */
 #print-area{display:none}
-#pdf-stage{position:fixed;left:-99999px;top:0;width:285mm;background:#fff}
+#pdf-stage{display:none;position:absolute;left:0;top:0;width:285mm;background:#fff;z-index:1500;pointer-events:none}
 
 .q023-page{
   width:285mm;
@@ -2314,6 +2314,7 @@ function switchRecTab(mode) {
   if ($("tabRecActive")) $("tabRecActive").classList.toggle("act", recView === "active");
   if ($("tabRecTrash")) $("tabRecTrash").classList.toggle("act", recView === "trash");
   if ($("trashNoteQ023")) $("trashNoteQ023").style.display = recView === "trash" ? "block" : "none";
+  if (recView === "trash" && $("recFilter")) $("recFilter").value = "all";
   renderRecTable();
 }
 
@@ -2743,6 +2744,100 @@ function sanitizePart(val, fb) {
   return String(val || fb).trim().replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_");
 }
 
+function isCanvasBlank_(canvas) {
+  if (!canvas || canvas.width < 10 || canvas.height < 10) return true;
+  try {
+    const pw = 120, ph = 85;
+    const probe = document.createElement("canvas");
+    probe.width = pw;
+    probe.height = ph;
+    const pctx = probe.getContext("2d");
+    if (!pctx) return false;
+    pctx.fillStyle = "#ffffff";
+    pctx.fillRect(0, 0, pw, ph);
+    pctx.imageSmoothingEnabled = true;
+    pctx.drawImage(canvas, 0, 0, pw, ph);
+    const data = pctx.getImageData(0, 0, pw, ph).data;
+    let nonWhite = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] < 248 || data[i + 1] < 248 || data[i + 2] < 248) {
+        nonWhite++;
+        if (nonWhite >= 12) return false;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function waitPaintAndFonts_(ms) {
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
+    }
+  } catch (e) {}
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms || 150))));
+}
+
+async function renderElToCanvasSafe_(el, stageWidthCss) {
+  if (!el) throw new Error("Không dựng được nội dung trang A4 để xuất PDF.");
+  el.style.margin = "0";
+  const rect = el.getBoundingClientRect();
+  const capW = Math.max(Math.ceil(rect.width), Math.ceil(el.scrollWidth), 1000) + 2;
+  const capH = Math.max(Math.ceil(rect.height), Math.ceil(el.scrollHeight), 600) + 2;
+  const scales = [1.5, 1.25, 1.0];
+  let lastErr = null;
+  for (let i = 0; i < scales.length; i++) {
+    const sc = scales[i];
+    try {
+      const canvas = await html2canvas(el, {
+        scale: sc,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+        scrollX: 0,
+        scrollY: 0,
+        x: 0,
+        y: 0,
+        width: capW,
+        height: capH,
+        windowWidth: Math.max(capW + 40, 1120),
+        windowHeight: Math.max(capH + 40, 800),
+        onclone: function(doc) {
+          doc.querySelectorAll(".topbar,.wrap,.modal,.loader,#print-area").forEach(function(n) {
+            n.style.display = "none";
+          });
+          doc.documentElement.style.margin = "0";
+          doc.documentElement.style.padding = "0";
+          doc.body.style.margin = "0";
+          doc.body.style.padding = "0";
+          doc.body.style.background = "#ffffff";
+          const ps = doc.getElementById("pdf-stage");
+          if (ps) {
+            ps.style.display = "block";
+            ps.style.position = "static";
+            ps.style.left = "0";
+            ps.style.top = "0";
+            ps.style.margin = "0";
+            ps.style.padding = "0";
+            ps.style.width = stageWidthCss;
+            ps.style.background = "#ffffff";
+            if (ps.firstElementChild) {
+              ps.firstElementChild.style.margin = "0";
+            }
+          }
+        }
+      });
+      if (!isCanvasBlank_(canvas)) return canvas;
+      lastErr = new Error("Canvas bị trắng ở scale " + sc);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error("Ảnh PDF tạo ra bị rỗng/trắng (" + ((lastErr && lastErr.message) || "lỗi chụp") + "). Hãy thử tải lại trang hoặc dùng nút 'In / Lưu PDF'.");
+}
+
 async function exportAndEmailPdf(sendEmail) {
   if (S.status !== "checked" && S.status !== "approved") {
     alert("Phiếu đang là Bản nháp — hãy nhập đủ thông tin và bấm '1. Kiểm tra xong & Đổ vào 入力データ' trước khi Xuất PDF.");
@@ -2753,13 +2848,18 @@ async function exportAndEmailPdf(sendEmail) {
     alert("Không tải được thư viện xuất PDF (kiểm tra Internet). Bạn có thể dùng nút In A4 ngang.");
     return;
   }
+  const std = findStd(S.model);
+  const totalPcs = Math.max(1, S.rows.length);
+  const totalPages = Math.ceil(totalPcs / ROWS_PER_PAGE);
   const fileName = "Q023_" + sanitizePart(S.model, "MODEL") + "_" + sanitizePart(S.lotNo, "LOT") + ".pdf";
   const stage = $("pdf-stage");
-  stage.innerHTML = buildAllPagesHtml();
-  const pageEls = stage.querySelectorAll(".q023-page");
-  showLoader("📄 Đang tạo file " + fileName + " (" + pageEls.length + " trang)...");
+  const savedX = window.scrollX || window.pageXOffset || 0;
+  const savedY = window.scrollY || window.pageYOffset || 0;
+
+  showLoader("📄 Đang tạo file " + fileName + " (" + totalPages + " trang)...");
 
   try {
+    try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const pageW = pdf.internal.pageSize.getWidth();
@@ -2768,14 +2868,16 @@ async function exportAndEmailPdf(sendEmail) {
     const maxW = pageW - margin * 2;
     const maxH = pageH - margin * 2;
 
-    for (let i = 0; i < pageEls.length; i++) {
+    for (let i = 0; i < totalPages; i++) {
+      showLoader("📄 Đang dựng trang " + (i + 1) + "/" + totalPages + " (" + fileName + ")...");
+      stage.innerHTML = buildSinglePageHtml(i, totalPages, std);
+      stage.style.display = "block";
+      await waitPaintAndFonts_(i === 0 ? 150 : 120);
+
+      const pageEl = stage.firstElementChild;
+      const canvas = await renderElToCanvasSafe_(pageEl, "285mm");
+
       if (i > 0) pdf.addPage("a4", "landscape");
-      const canvas = await html2canvas(pageEls[i], {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        logging: false
-      });
       const imgData = canvas.toDataURL("image/jpeg", 0.94);
       const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
       const w = canvas.width * ratio;
@@ -2783,14 +2885,21 @@ async function exportAndEmailPdf(sendEmail) {
       pdf.addImage(imgData, "JPEG", (pageW - w) / 2, (pageH - h) / 2, w, h);
     }
 
+    stage.innerHTML = "";
+    stage.style.display = "none";
+
+    const dataUri = pdf.output("datauristring") || "";
+    const base64 = dataUri.indexOf(",") >= 0 ? dataUri.split(",")[1] : "";
+    if (!base64 || base64.length < 5000) {
+      throw new Error("Dữ liệu PDF tạo ra quá nhỏ/rỗng — đã hủy lưu & gửi email.");
+    }
+    const kb = Math.round((base64.length * 0.75) / 1024);
+
     pdf.save(fileName);
 
     const shouldMail = (sendEmail || S.status === "approved") && !!appCfg.apiUrl;
     if (shouldMail) {
-      showLoader("📧 Đang lưu PDF lên Drive & gửi email tới " + (appCfg.email || DEFAULT_EMAIL) + "...");
-      const dataUri = pdf.output("datauristring") || "";
-      const base64 = dataUri.indexOf(",") >= 0 ? dataUri.split(",")[1] : "";
-      if (!base64) throw new Error("Không tạo được dữ liệu PDF Base64.");
+      showLoader("📧 Đang lưu PDF (~" + kb + " KB) lên Drive & gửi email tới " + (appCfg.email || DEFAULT_EMAIL) + "...");
       const res = await apiPost({
         action: "send_pdf",
         id: S.id,
@@ -2807,14 +2916,16 @@ async function exportAndEmailPdf(sendEmail) {
       if (!res || !res.ok) throw new Error((res && res.error) || "Gửi email thất bại");
       S.pdfStatus = res.pdfStatus || ("Đã gửi " + nowStampShort());
       upsertLocalRec(S); saveLocalCur();
-      setBanner("a-ok", "<strong>Hoàn tất!</strong> Đã cập nhật <code>入力データ</code>, tải về <b>" + esc(fileName) + "</b>, lưu vào Drive (<code>" + esc(res.folder || "Q023_PDF") + "</code>) và gửi email tới <b>" + esc(appCfg.email || DEFAULT_EMAIL) + "</b>.");
+      setBanner("a-ok", "<strong>Hoàn tất!</strong> Đã cập nhật <code>入力データ</code>, tải về <b>" + esc(fileName) + " (~" + kb + " KB)</b>, lưu vào Drive (<code>" + esc(res.folder || "Q023_PDF") + "</code>) và gửi email tới <b>" + esc(appCfg.email || DEFAULT_EMAIL) + "</b>.");
     } else {
-      setBanner("a-ok", "Đã xuất file PDF <b>" + esc(fileName) + "</b> (" + pageEls.length + " trang).");
+      setBanner("a-ok", "Đã xuất file PDF <b>" + esc(fileName) + "</b> (" + totalPages + " trang, ~" + kb + " KB).");
     }
   } catch (err) {
-    setBanner("a-err", "Lỗi xuất / gửi PDF: " + esc(err.message));
+    setBanner("a-err", "Lỗi xuất / gửi PDF: " + esc(err.message) + " (dữ liệu phiếu vẫn an toàn, bạn có thể bấm In A4 ngang).");
   } finally {
     stage.innerHTML = "";
+    stage.style.display = "none";
+    try { window.scrollTo({ top: savedY, left: savedX, behavior: "instant" }); } catch (e) { window.scrollTo(savedX, savedY); }
     hideLoader();
   }
 }
