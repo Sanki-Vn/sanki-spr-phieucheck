@@ -96,11 +96,10 @@ body{
 /* 3 Main Folder Cards */
 .folder-grid{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:18px;
 }
-@media(max-width:920px){.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.folder-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.folder-grid{grid-template-columns:1fr}}
 
 .folder-card{
   background:var(--card);
@@ -131,6 +130,10 @@ body{
 .f-issue:hover{border-color:#d97706}
 .f-check:hover{border-color:#0284c7}
 .f-inspect:hover{border-color:#16a34a}
+.f-visual::before{background:#7c3aed}
+.f-visual:hover{border-color:#7c3aed}
+.f-visual .f-icon{background:#ede9fe;color:#6d28d9}
+.f-visual .f-foot{color:#6d28d9}
 
 .f-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .f-icon{
@@ -148,6 +151,7 @@ body{
 .b-amber{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
 .b-blue{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
 .b-green{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.b-purple{background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd}
 
 .f-title{margin:0;font-size:17px;font-weight:800;color:var(--text);line-height:1.3}
 .f-jp{font-size:12.5px;font-weight:600;color:#0369a1;margin-top:2px}
@@ -227,6 +231,8 @@ body{
 .series-ja .sc-code{background:#dbeafe;color:#1d4ed8}
 .series-cs .sc-code{background:#fef3c7;color:#b45309}
 .series-pef .sc-code{background:#ccfbf1;color:#0f766e}
+.sheet-card.series-knq{border-left-color:#7c3aed}
+.series-knq .sc-code{background:#ede9fe;color:#6d28d9}
 .sc-pcs{font-size:11.5px;color:#64748b;font-weight:600}
 .sc-name{margin:2px 0 0;font-size:15.5px;font-weight:800;color:var(--text);line-height:1.3}
 .sc-jp{font-size:12px;color:#0369a1;font-weight:600;line-height:1.35}
@@ -301,9 +307,9 @@ footer{
     <div class="hero">
       <div>
         <h1>Trang chủ biểu mẫu xưởng</h1>
-        <p>Chọn một trong 3 thư mục bên dưới để mở phiếu thao tác. Toàn bộ các phiếu dùng chung 1 kết nối Google Sheets &amp; Email.</p>
+        <p>Chọn một trong 4 thư mục bên dưới để mở phiếu thao tác. Toàn bộ nhóm SPR-1525 và Kiểm tra ngoại quan dùng chung 1 kết nối Google Sheets &amp; Email.</p>
       </div>
-      <div class="hero-meta" id="heroMeta">3 thư mục · 6 quy trình check SPR-1525</div>
+      <div class="hero-meta" id="heroMeta">4 thư mục · 6 quy trình SPR-1525 · 3 mẫu ngoại quan</div>
     </div>
 
     <div class="folder-grid">
@@ -357,6 +363,23 @@ footer{
           <span>Mở bảng →</span>
         </div>
       </a>
+
+      <!-- THƯ MỤC 4: KIỂM TRA NGOẠI QUAN MÁY RUNG -->
+      <button type="button" class="folder-card f-visual" onclick="showVisualChecks()">
+        <div class="f-top">
+          <div class="f-icon">🔍</div>
+          <span class="f-badge b-purple" id="visualCountBadge">3 mẫu phiếu</span>
+        </div>
+        <div>
+          <h2 class="f-title">KIỂM TRA NGOẠI QUAN MÁY RUNG</h2>
+          <div class="f-jp">振動機 外観検査チェックシート (KNQ)</div>
+        </div>
+        <p class="f-desc">Gồm 3 mẫu kiểm tra ngoại quan (PEF-_A.B, JA-C230 YJM và PEF-L25A～125A), tự khóa sau khi kiểm tra, nhập Ngày xuất &amp; INVOICE NO, xuất PDF A4 ngang.</p>
+        <div class="f-foot">
+          <span id="visualSummary">Mở danh sách 3 mẫu</span>
+          <span>Vào thư mục →</span>
+        </div>
+      </button>
     </div>
   </section>
 
@@ -390,10 +413,34 @@ footer{
     </div>
   </section>
 
+  <!-- ===================== VIEW 3: THƯ MỤC CON — KIỂM TRA NGOẠI QUAN MÁY RUNG ===================== -->
+  <section id="visualView" class="view">
+    <div class="sub-header">
+      <div class="sub-title-grp">
+        <button type="button" class="btn btn-back" onclick="showHome()">← Trang chủ</button>
+        <div>
+          <h2>📁 KIỂM TRA NGOẠI QUAN MÁY RUNG (振動機 外観検査)</h2>
+          <span>Chọn mẫu phiếu kiểm tra ngoại quan (dùng chung URL Apps Script với SPR-1525)</span>
+        </div>
+      </div>
+      <div class="f-badge b-purple" id="visualSubCountBadge">3 mẫu phiếu</div>
+    </div>
+
+    <div class="toolbar">
+      <input id="visualSearch" class="search-inp" placeholder="🔍 Tìm nhanh: KNQ, PEF, A.B, L25, 125A, JA-C230, ngoại quan..." oninput="renderVisualSheets()">
+    </div>
+
+    <div id="visualMount"></div>
+
+    <div class="tip-box">
+      <strong>Mẹo thêm mẫu ngoại quan mới sau này:</strong> Chỉ cần đặt file <code>.html</code> mới cùng thư mục với <code>index.html</code> và thêm 1 dòng vào mảng <code>VISUAL_SHEETS</code> trong <code>index.html</code>. Toàn bộ phiếu dùng chung <code>Code.gs</code> (tự tạo tab <code>Phieu_KNQ_*</code> riêng trên Google Sheets).
+    </div>
+  </section>
+
 </main>
 
 <footer>
-  Sanki Vietnam · Cổng biểu mẫu điện tử nội bộ (SPR-1524 / SPR-1525) · Dùng chung trên Máy tính &amp; iPad
+  Sanki Vietnam · Cổng biểu mẫu điện tử nội bộ (SPR-1524 / SPR-1525 / Q023 / KNQ) · Dùng chung trên Máy tính &amp; Tablet
 </footer>
 
 <!-- ===================== MODAL CÀI ĐẶT CHUNG ===================== -->
@@ -513,6 +560,43 @@ const PROCESS_SHEETS = [
   }
 ];
 
+// DANH SÁCH MẪU PHIẾU KIỂM TRA NGOẠI QUAN MÁY RUNG (THÊM MỚI TẠI ĐÂY)
+const VISUAL_SHEETS = [
+  {
+    id: "KNQ_PEF_AB",
+    series: "KNQ",
+    seriesLabel: "PEF A/B",
+    title: "KNQ_PEF-_A.B",
+    jp: "振動機 外観検査チェックシート (Rev.0)",
+    note: "14 mục (17 dòng) Trước test & Sau test · 6 máy · Khóa tự động sau khi kiểm tra · Ngày xuất & INVOICE NO",
+    file: "KNQ_PEF_AB.html",
+    recsKey: "knq_pef_ab_cloud_records_v1",
+    code: "KNQ_PEF-_A.B"
+  },
+  {
+    id: "KNQ_JA-C230_YJM",
+    series: "KNQ",
+    seriesLabel: "JA-C230 YJM",
+    title: "KNQ_JA-C230 YJM",
+    jp: "振動機 外観検査チェックシート (Rev.0)",
+    note: "12 mục (17 dòng) · Cột 外観検査 · Có ô nhập No. bản vẽ tham khảo & Độ cao nắp thực tế (mm) · 6 máy · Khóa tự động · Ngày xuất & INVOICE NO",
+    file: "KNQ_JA-C230_YJM.html",
+    recsKey: "knq_ja_c230_yjm_cloud_records_v1",
+    code: "KNQ_JA-C230 YJM"
+  },
+  {
+    id: "KNQ_PEF-L25_125A",
+    series: "KNQ",
+    seriesLabel: "PEF-L25A～125A",
+    title: "KNQ_PEF-L25A～125A",
+    jp: "振動機 外観検査チェックシート (KNQ_PEF-L_A_02 · Rev.0)",
+    note: "15 mục (20 dòng) Trước test & Sau test · Có kiểm nắp R/L, khe TOP-Nắp, tem chữ đỏ · 6 máy · Khóa tự động · Ngày xuất & INVOICE NO",
+    file: "KNQ_PEF-L25-125A.html",
+    recsKey: "knq_pef_l25_125a_cloud_records_v1",
+    code: "KNQ_PEF-L_A_02"
+  }
+];
+
 const SERIES_META = [
   { key: "JA", label: "Dòng máy rung JA" },
   { key: "CS", label: "Dòng máy rung CS" },
@@ -565,9 +649,12 @@ function applyConfigToUI() {
   $("inspectSlipStatus").textContent = shortLinkLabel(portalLinks.inspectResult);
 
   const total = PROCESS_SHEETS.length;
+  const vTotal = VISUAL_SHEETS.length;
   $("sheetCountBadge").textContent = total + " quy trình";
   $("subCountBadge").textContent = total + " quy trình";
-  $("heroMeta").textContent = "3 thư mục · " + total + " quy trình check SPR-1525";
+  $("visualCountBadge").textContent = vTotal + " mẫu phiếu";
+  $("visualSubCountBadge").textContent = vTotal + " mẫu phiếu";
+  $("heroMeta").textContent = "4 thư mục · " + total + " quy trình SPR-1525 · " + vTotal + " mẫu ngoại quan";
 }
 
 function getLocalStats(recsKey) {
@@ -595,12 +682,26 @@ function updateSummaryCounts() {
   } else {
     $("checkSummary").textContent = "Mở danh sách " + PROCESS_SHEETS.length + " mẫu";
   }
+  let vRecs = 0, vPend = 0;
+  VISUAL_SHEETS.forEach(s => {
+    const st = getLocalStats(s.recsKey);
+    vRecs += st.total;
+    vPend += st.pending;
+  });
+  if (vPend > 0) {
+    $("visualSummary").textContent = vRecs + " phiếu lưu máy · " + vPend + " chưa duyệt";
+  } else if (vRecs > 0) {
+    $("visualSummary").textContent = vRecs + " phiếu lưu trên máy";
+  } else {
+    $("visualSummary").textContent = "Mở danh sách " + VISUAL_SHEETS.length + " mẫu";
+  }
 }
 
 function showHome() {
   $("checksheetView").classList.remove("active");
+  if ($("visualView")) $("visualView").classList.remove("active");
   $("homeView").classList.add("active");
-  if (location.hash === "#check-quy-trinh") {
+  if (location.hash === "#check-quy-trinh" || location.hash === "#kiem-tra-ngoai-quan") {
     history.replaceState(null, "", location.pathname + location.search);
   }
   updateSummaryCounts();
@@ -609,12 +710,53 @@ function showHome() {
 
 function showChecksheets() {
   $("homeView").classList.remove("active");
+  if ($("visualView")) $("visualView").classList.remove("active");
   $("checksheetView").classList.add("active");
   if (location.hash !== "#check-quy-trinh") {
     history.replaceState(null, "", "#check-quy-trinh");
   }
   renderSheets();
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function showVisualChecks() {
+  $("homeView").classList.remove("active");
+  $("checksheetView").classList.remove("active");
+  $("visualView").classList.add("active");
+  if (location.hash !== "#kiem-tra-ngoai-quan") {
+    history.replaceState(null, "", "#kiem-tra-ngoai-quan");
+  }
+  renderVisualSheets();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function renderVisualSheets() {
+  const q = (($("visualSearch") && $("visualSearch").value) || "").trim().toLowerCase();
+  const mount = $("visualMount");
+  if (!mount) return;
+  const filtered = VISUAL_SHEETS.filter(s => {
+    if (!q) return true;
+    const hay = (s.title + " " + s.jp + " " + s.note + " " + s.id + " " + s.file + " " + s.seriesLabel).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  if (!filtered.length) {
+    mount.innerHTML = '<div class="empty-msg">Không tìm thấy mẫu phiếu ngoại quan nào khớp với từ khóa "<b>' + esc(q) + '</b>".</div>';
+    return;
+  }
+  const cards = filtered.map(s => {
+    const st = getLocalStats(s.recsKey);
+    const statHtml = st.total > 0
+      ? '<span class="sc-stat">' + st.total + ' phiếu lưu máy</span>' + (st.pending > 0 ? '<span class="sc-pend">' + st.pending + ' chờ hoàn tất</span>' : '')
+      : '<span class="sc-stat">Chưa có phiếu trên máy</span>';
+    return '<a class="sheet-card series-knq" href="' + esc(s.file) + '">'
+      + '<div class="sc-top"><span class="sc-code">' + esc(s.code) + ' · ' + esc(s.seriesLabel) + '</span><span class="sc-pcs">6 PCS</span></div>'
+      + '<h3 class="sc-name">' + esc(s.title) + '</h3>'
+      + '<div class="sc-jp">' + esc(s.jp) + '</div>'
+      + '<div class="sc-note">' + esc(s.note) + '</div>'
+      + '<div class="sc-foot"><div>' + statHtml + '</div><span class="sc-open">Mở →</span></div>'
+      + '</a>';
+  }).join("");
+  mount.innerHTML = '<div class="sheet-grid">' + cards + '</div>';
 }
 
 function setSeries(series) {
@@ -740,12 +882,14 @@ async function testCloud() {
 
 window.addEventListener("hashchange", () => {
   if (location.hash === "#check-quy-trinh") showChecksheets();
+  else if (location.hash === "#kiem-tra-ngoai-quan") showVisualChecks();
   else showHome();
 });
 
 loadConfig();
 updateSummaryCounts();
 if (location.hash === "#check-quy-trinh") showChecksheets();
+else if (location.hash === "#kiem-tra-ngoai-quan") showVisualChecks();
 </script>
 </body>
 </html>
